@@ -345,7 +345,7 @@ function cleanIntro(text) {
   const prayerStart = intro.search(/\n\s*(Lord|Heavenly Father|Father God|Dear God|Dear Lord),/);
   if (prayerStart > 0) intro = intro.slice(0, prayerStart).trim();
   const sentences = intro.match(/[^.!?]+[.!?]+["”]?/g) || [intro];
-  intro = sentences.slice(0, 2).join(' ').trim();
+  intro = sentences.slice(0, 2).map(x => x.trim()).join(' ');
   return /^my child/i.test(intro) ? intro : '';
 }
 

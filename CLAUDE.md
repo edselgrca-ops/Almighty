@@ -6,7 +6,7 @@ Guidance for Claude when working in this repository.
 
 Almighty is a Christian prayer site. A visitor describes what's on their heart; the site returns a reply from a warm, fatherly priest character: one or two lines addressed "My child, …", then a prayer for them to pray in their own voice, and 3 related Bible verses. Signed-in users (Google) can save prayers and see them on any device.
 
-**Live URL:** https://almighty.edselgrca.workers.dev (Cloudflare Worker named `almighty`).
+**Live URL:** https://almightyprayer.faith (custom domain on the Cloudflare Worker named `almighty`; also reachable at https://almighty.edselgrca.workers.dev).
 
 ## Deployment
 

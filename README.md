@@ -2,7 +2,7 @@
 
 A Christian prayer site: describe what's on your heart and get a personal prayer with Bible verses to pray alongside it.
 
-Live: https://almighty.edselgrca.workers.dev
+Live: https://almightyprayer.faith
 
 ## How it's built
 - **Hosting:** Cloudflare Workers. Pushing to `main` on GitHub deploys automatically.

@@ -6,7 +6,7 @@ Guidance for Claude when working in this repository.
 
 Almighty is a Christian prayer site. A visitor describes what's on their heart; the site returns a reply from a warm, fatherly priest character: one or two lines addressed "My child, …", then a prayer for them to pray in their own voice, and 3 related Bible verses. Signed-in users (Google) can save prayers and see them on any device.
 
-The home page opens with a ready "prayer for today": for everyone it fits the time of day and the Church calendar; for signed-in users with intentions (and, if they opt in, their recent prayer topics) it prays for those. There is also a one-tap "How is your heart today?" check-in, and follow-ups for dated intentions once the date has passed.
+The home page opens with a ready "prayer for today": for everyone it fits the time of day and the Church calendar; for signed-in users with intentions (and, if they opt in, their recent prayer topics) it prays for those. Home order below the hero: follow-ups for dated intentions whose date has passed, the one-tap "How is your heart today?" check-in, an "Add your intentions" box (quick-add form when signed in, sign-in prompt otherwise), then the prayer for today.
 
 **Privacy principle:** personalisation only ever uses what the person has told Almighty (intentions, or prayer history if they switch it on). Never infer or collect anything else, and never use this data for ads.
 

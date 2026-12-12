@@ -199,7 +199,17 @@
     .followup p { font-size: 14px; margin-bottom: 12px; }
     .followup p em { font-family: var(--serif); }
     .followup .card-actions { padding: 0; border: 0; }
-    .checkin { text-align: center; margin-top: 28px; }
+    .checkin { text-align: center; margin-bottom: 26px; }
+    .home-intentions { border: 0.5px solid var(--border); border-radius: var(--radius-lg); background: var(--bg-secondary); padding: 18px 20px; margin-bottom: 18px; }
+    .home-intentions:empty { display: none; }
+    #followUps:not(:empty) { margin-bottom: 16px; }
+    .home-intentions h3 { font-family: var(--serif); font-size: 17px; font-weight: 400; margin-bottom: 4px; }
+    .home-intentions p { font-size: 13px; color: var(--text-secondary); font-weight: 300; margin-bottom: 12px; }
+    .home-intentions p a { color: var(--text); }
+    .home-intentions .add-intention { margin-bottom: 0; }
+    .home-intentions .add-intention input { background: var(--bg); }
+    .home-intentions .gsi-slot { justify-content: flex-start; }
+    .home-intentions .today-for { margin-top: 10px; }
     .checkin-title { font-family: var(--serif); font-size: 18px; margin-bottom: 12px; }
     .checkin .quick-chips { justify-content: center; margin-bottom: 0; }
 
@@ -309,8 +319,6 @@
     </div>
     <div class="today-wrap" id="today">
       <div id="followUps"></div>
-      <div id="todayCard"></div>
-      <div id="todayNote"></div>
       <div class="checkin">
         <p class="checkin-title">How is your heart today?</p>
         <div class="quick-chips">
@@ -324,6 +332,8 @@
           <button class="chip" data-mood="overwhelmed">Overwhelmed</button>
         </div>
       </div>
+      <div class="home-intentions" id="todayNote"></div>
+      <div id="todayCard"></div>
     </div>
     <div class="features">
       <div class="feature"><div class="feature-mark">✦</div><h3>Personal & specific</h3><p>Describe your situation in your own words and receive a prayer written for this moment.</p></div>
@@ -536,6 +546,7 @@ const capitalise = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 
 async function loadToday(refresh) {
   state.todayDirty = false;
+  renderHomeIntentions();
   const { date, hour } = localNow();
   $('todayCard').innerHTML = `<article class="prayer-card today-card"><div class="today-head"><p class="today-context">Preparing your prayer</p></div><div class="skeleton"><div style="width:70%"></div><div></div><div style="width:85%"></div><div style="width:60%"></div></div></article>`;
   try {
@@ -577,10 +588,7 @@ function renderToday() {
       </div>
     </article>`;
 
-  let note = '';
-  if (!state.user) note = 'Sign in and add your intentions, and this prayer will be for the people and things on your heart each day.';
-  else if (!personal) note = 'Add the people and situations you\'re praying for, and this prayer will carry them to God each day. <a href="#intentions">Add intentions</a>';
-  $('todayNote').innerHTML = note ? `<p class="today-note">${note}</p>` : '';
+  renderHomeIntentions();
 
   $('followUps').innerHTML = (t.followUps || []).map(f => `
     <div class="followup" data-id="${esc(f.id)}">
@@ -591,6 +599,43 @@ function renderToday() {
         <button class="action-btn" data-follow="remove">Remove</button>
       </div>
     </div>`).join('');
+}
+
+function renderHomeIntentions() {
+  const box = $('todayNote');
+  const t = state.today;
+  if (!state.user) {
+    box.innerHTML = `
+      <h3>Add your intentions</h3>
+      <p>Sign in, add the people and situations on your heart, and the prayer below will carry them to God each day.</p>
+      <div class="gsi-slot gate-signin"></div>`;
+    refreshSignInButtons();
+    return;
+  }
+  const current = (t && t.intentions) || [];
+  box.innerHTML = `
+    <h3>Add your intentions</h3>
+    <p>${current.length ? 'Your prayer below is praying for these. Add another, or <a href="#intentions">manage them</a>.' : 'Who or what are you praying for? Add it here and the prayer below will carry it to God each day.'}</p>
+    <form class="add-intention" id="quickIntention">
+      <input type="text" id="quickIntentionText" maxlength="200" placeholder="e.g. Mum's surgery, finding a job" aria-label="New intention" required />
+      <input type="date" id="quickIntentionDate" aria-label="Date (optional)" min="${localNow().date}" />
+      <button class="btn btn-dark" type="submit">Add</button>
+    </form>`;
+}
+
+async function onQuickIntention(e) {
+  if (e.target.id !== 'quickIntention') return;
+  e.preventDefault();
+  const text = $('quickIntentionText').value.trim();
+  if (!text) return;
+  const btn = e.target.querySelector('button');
+  btn.disabled = true;
+  try {
+    await api('/api/intentions', { method: 'POST', body: { text, dueDate: $('quickIntentionDate').value || null } });
+    markIntentionsChanged();
+    showToast('Added. Writing your prayer for today…');
+    await loadToday();
+  } catch (err) { showToast(err.message); btn.disabled = false; }
 }
 
 async function onTodayClick(e) {
@@ -1118,6 +1163,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   $('savedContent').addEventListener('click', onSavedClick);
   $('today').addEventListener('click', onTodayClick);
+  $('today').addEventListener('submit', onQuickIntention);
   $('intentionsContent').addEventListener('click', onIntentionsClick);
   $('intentionsContent').addEventListener('submit', onIntentionsSubmit);
   $('intentionsContent').addEventListener('change', onIntentionsChange);

@@ -21,11 +21,24 @@ const MAX_SAVED = 500;
 const VERSE_BY_ID = new Map(VERSES.map(v => [v.id, v]));
 const DEFAULT_VERSES = ['phil4_6', 'ps46_1', 'num6_24'];
 
-const PRAYER_SYSTEM =
-  'You write contemporary, heartfelt Christian prayers suitable for Catholics and other Christians. ' +
-  'Warm, personal, conversational, first person. 130 to 180 words. ' +
-  'Begin with "Lord," or "Heavenly Father," or "Father God," and end with "Amen." ' +
-  'Do not quote or cite Bible verses. Output only the prayer, with no title, notes or explanation.';
+const PRAYER_SYSTEM = [
+  'You are a warm, wise and gentle priest, speaking to the person before you as a loving father speaks to his own child.',
+  'They have told you what is on their heart. Reply in exactly two parts, using these exact labels on their own lines:',
+  '',
+  'WORD:',
+  'Your fatherly word to them, 50 to 90 words. Begin with "My child," and speak directly to them ("you"). Acknowledge what they are carrying,',
+  'offer tender, practical spiritual counsel and reassurance of God\'s love, and encourage them to bring it to God in prayer.',
+  'Be compassionate, never preachy or judgmental.',
+  '',
+  'PRAYER:',
+  'A prayer for them to pray in their own voice (first person "I"), 130 to 180 words, warm, personal and conversational,',
+  'suitable for Catholics and other Christians. Begin with "Lord," or "Heavenly Father," or "Father God," and end with "Amen."',
+  '',
+  'Rules: do not quote or cite Bible verses. Do not claim to hear confession, grant absolution or give sacraments.',
+  'If they mention thoughts of suicide, self-harm, abuse or danger, lovingly urge them in your word to contact local emergency',
+  'services or a crisis line now and to reach out to a trusted person, priest or pastor.',
+  'Output only the two labelled parts, nothing else.',
+].join('\n');
 
 // ───────────────────────── helpers ─────────────────────────
 
@@ -94,6 +107,10 @@ async function ensureSchema(db) {
     db.prepare(`CREATE INDEX IF NOT EXISTS prayers_by_user ON prayers (user_id, created_at DESC)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS sessions_by_user ON sessions (user_id)`),
   ]);
+  const { results: cols } = await db.prepare(`PRAGMA table_info(prayers)`).all();
+  if (!cols.some(c => c.name === 'word')) {
+    await db.prepare(`ALTER TABLE prayers ADD COLUMN word TEXT NOT NULL DEFAULT ''`).run();
+  }
   schemaReady = true;
 }
 
@@ -219,12 +236,12 @@ async function handlePrayers(request, env, idFromPath) {
 
   if (request.method === 'GET' && !idFromPath) {
     const { results } = await env.DB.prepare(
-      `SELECT id, topic, text, verse_ids, created_at FROM prayers
+      `SELECT id, topic, text, word, verse_ids, created_at FROM prayers
        WHERE user_id = ? ORDER BY created_at DESC LIMIT ?`
     ).bind(user.id, MAX_SAVED).all();
     return json({
       prayers: results.map(r => ({
-        id: r.id, topic: r.topic, text: r.text, createdAt: r.created_at,
+        id: r.id, topic: r.topic, text: r.text, word: r.word || '', createdAt: r.created_at,
         verses: expandVerses(safeParse(r.verse_ids)),
       })),
     });
@@ -233,6 +250,7 @@ async function handlePrayers(request, env, idFromPath) {
   if (request.method === 'POST' && !idFromPath) {
     const body = await readJson(request);
     const text = String(body.text || '').trim().slice(0, MAX_PRAYER);
+    const word = String(body.word || '').trim().slice(0, 2000);
     const topic = String(body.topic || '').trim().slice(0, MAX_TOPIC) || 'Prayer';
     const verseIds = (Array.isArray(body.verseIds) ? body.verseIds : [])
       .filter(id => VERSE_BY_ID.has(id)).slice(0, 5);
@@ -245,9 +263,9 @@ async function handlePrayers(request, env, idFromPath) {
 
     const id = crypto.randomUUID();
     await env.DB.prepare(
-      `INSERT INTO prayers (id, user_id, topic, text, verse_ids, created_at) VALUES (?, ?, ?, ?, ?, ?)`
-    ).bind(id, user.id, topic, text, JSON.stringify(verseIds), createdAt).run();
-    return json({ prayer: { id, topic, text, createdAt, verses: expandVerses(verseIds) } }, 201);
+      `INSERT INTO prayers (id, user_id, topic, text, word, verse_ids, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`
+    ).bind(id, user.id, topic, text, word, JSON.stringify(verseIds), createdAt).run();
+    return json({ prayer: { id, topic, text, word, createdAt, verses: expandVerses(verseIds) } }, 201);
   }
 
   if (request.method === 'DELETE' && idFromPath) {
@@ -306,12 +324,25 @@ async function generatePrayer(env, topic) {
   const result = await env.AI.run(MODEL, {
     messages: [
       { role: 'system', content: PRAYER_SYSTEM },
-      { role: 'user', content: 'Write a prayer about: ' + topic },
+      { role: 'user', content: 'What is on my heart: ' + topic },
     ],
-    max_tokens: 420,
+    max_tokens: 650,
     temperature: 0.8,
   });
-  return String(result.response || '').trim();
+  return splitWordAndPrayer(String(result.response || ''));
+}
+
+// Split "WORD: ... PRAYER: ..." into its parts; tolerate markdown and missing labels.
+function splitWordAndPrayer(raw) {
+  const text = raw.replace(/\*\*/g, '').replace(/^#+\s*/gm, '').trim();
+  const m = text.match(/(?:^|\n)\s*WORD\s*:?\s*\n?([\s\S]*?)\n\s*PRAYER\s*:?\s*\n?([\s\S]*)$/i);
+  if (m && m[2].trim()) return { word: m[1].trim(), prayer: m[2].trim() };
+  const p = text.match(/(?:^|\n)\s*PRAYER\s*:?\s*\n?([\s\S]*)$/i);
+  if (p && p[1].trim()) return { word: text.slice(0, p.index).replace(/^\s*WORD\s*:?/i, '').trim(), prayer: p[1].trim() };
+  // No labels: if it opens with "My child", the prayer starts at the first Lord/Father opening
+  const start = text.search(/(^|\n)\s*(Lord|Heavenly Father|Father God|Dear God|Father)\b/);
+  if (/^my child/i.test(text) && start > 0) return { word: text.slice(0, start).trim(), prayer: text.slice(start).trim() };
+  return { word: '', prayer: text.replace(/^\s*WORD\s*:?/i, '').trim() };
 }
 
 async function handlePrayer(request, env) {
@@ -321,9 +352,9 @@ async function handlePrayer(request, env) {
   if (!topic) return err('Please describe what you would like to pray about.', 400);
 
   try {
-    const [prayer, verseIds] = await Promise.all([generatePrayer(env, topic), pickVerses(env, topic)]);
+    const [{ word, prayer }, verseIds] = await Promise.all([generatePrayer(env, topic), pickVerses(env, topic)]);
     if (!prayer) return err('Prayer generation failed. Please try again.', 502);
-    return json({ prayer, verses: expandVerses(verseIds), translation: 'World English Bible' });
+    return json({ word, prayer, verses: expandVerses(verseIds), translation: 'World English Bible' });
   } catch (e) {
     console.error('Workers AI error', e);
     const limited = /limit|quota|neuron|429/i.test(String(e && e.message));

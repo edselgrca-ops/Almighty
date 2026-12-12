@@ -387,6 +387,15 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    // Send www and the workers.dev address to the main domain (pages only; API calls are left alone)
+    const canonical = env.CANONICAL_HOST;
+    if (canonical && url.hostname !== canonical && !path.startsWith('/api/') && (request.method === 'GET' || request.method === 'HEAD')) {
+      url.hostname = canonical;
+      url.protocol = 'https:';
+      url.port = '';
+      return Response.redirect(url.toString(), 301);
+    }
+
     if (path === '/ads.txt') {
       const pub = String(env.ADSENSE_CLIENT || '').replace(/^ca-/, '');
       if (!pub) return new Response('', { status: 404 });

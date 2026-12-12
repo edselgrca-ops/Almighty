@@ -26,6 +26,7 @@
   // Public settings. Fill in ADSENSE_CLIENT (e.g. "ca-pub-1234567890123456")
   // once AdSense approves your site; ADSENSE_SLOT is optional (a display ad unit ID).
   "vars": {
+    "CANONICAL_HOST": "almightyprayer.faith",
     "GOOGLE_CLIENT_ID": "979310332442-0t0lk766on6n5r4qqdmsci9riuqjo04v.apps.googleusercontent.com",
     "ADSENSE_CLIENT": "",
     "ADSENSE_SLOT": ""

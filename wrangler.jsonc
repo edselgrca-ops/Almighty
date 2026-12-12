@@ -1,0 +1,22 @@
+{
+  // Must match the Worker's name in the Cloudflare dashboard
+  "name": "almighty",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-06-01",
+
+  // The website files
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Cloudflare Workers AI (free daily allowance, no API key)
+  "ai": {
+    "binding": "AI"
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}

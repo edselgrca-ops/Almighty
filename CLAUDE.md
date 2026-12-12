@@ -6,6 +6,10 @@ Guidance for Claude when working in this repository.
 
 Almighty is a Christian prayer site. A visitor describes what's on their heart; the site returns a reply from a warm, fatherly priest character: one or two lines addressed "My child, …", then a prayer for them to pray in their own voice, and 3 related Bible verses. Signed-in users (Google) can save prayers and see them on any device.
 
+The home page opens with a ready "prayer for today": for everyone it fits the time of day and the Church calendar; for signed-in users with intentions (and, if they opt in, their recent prayer topics) it prays for those. There is also a one-tap "How is your heart today?" check-in, and follow-ups for dated intentions once the date has passed.
+
+**Privacy principle:** personalisation only ever uses what the person has told Almighty (intentions, or prayer history if they switch it on). Never infer or collect anything else, and never use this data for ads.
+
 **Live URL:** https://almightyprayer.faith (custom domain on the Cloudflare Worker named `almighty`; also reachable at https://almighty.edselgrca.workers.dev).
 
 ## Deployment
@@ -16,10 +20,11 @@ The `name` in `wrangler.jsonc` must stay `almighty` (it must match the Worker na
 
 ## Layout
 
-- `public/index.html`: the whole front end (single page, inline CSS/JS, hash routing: `#home`, `#pray`, `#categories`, `#saved`). Light and dark mode via CSS variables; bottom tab bar under 640px.
+- `public/index.html`: the whole front end (single page, inline CSS/JS, hash routing: `#home`, `#pray`, `#categories`, `#intentions`, `#saved`). Light and dark mode via CSS variables; bottom tab bar under 640px.
 - `public/privacy.html`: privacy page (served at `/privacy`).
 - `public/img/`: praying-hands-with-rosary engraving shown above the home heading (`praying-hands-480/800.webp`, cropped from the owner's transparent PNG) and `og-image.jpg` (1200×630 share preview).
 - `src/worker.js`: serves `public/` and the API.
+- `src/calendar.js`: liturgical season and notable feasts for a date (Easter computus, Advent, fixed and movable feasts), and part of day.
 - `src/verses.js`: generated. 95 themed passages from the World English Bible (public domain), with "Yahweh" rendered as "the LORD". Regenerate with `tools/build_verses.py <WEB json dir> src/verses.js` (source: github.com/TehShrike/world-english-bible). Never let the AI write verse text; it only picks IDs.
 - `wrangler.jsonc`: bindings and public settings.
 
@@ -33,13 +38,16 @@ The `name` in `wrangler.jsonc` must stay `almighty` (it must match the Worker na
 | `GET /api/me`, `DELETE /api/me` | Current user; delete account and all data |
 | `POST /api/logout` | End session |
 | `GET/POST /api/prayers`, `DELETE /api/prayers/:id` | Saved prayers (max 500 per user) |
+| `GET /api/today?date=YYYY-MM-DD&hour=H[&refresh=1]` | Prayer for today. Personal if the user has active intentions or opted-in history (cached per user per date in `daily_prayers`, regenerated when the basis changes or on refresh); otherwise a "moment" prayer shared by everyone, cached per local date + part of day in `moment_prayers`. Also returns follow-ups for dated intentions whose date has passed |
+| `GET/POST /api/intentions`, `PATCH/DELETE /api/intentions/:id` | Intentions (text ≤200, optional due date, status active/answered, `followedUp`; max 30 active) |
+| `GET/PUT /api/settings` `{personalize}` | Opt-in for prayer history; turning off deletes `prayer_history` and cached daily prayers |
 | `GET /ads.txt` | Built from `ADSENSE_CLIENT` |
 
 Non-GET API requests must come from the same origin (checked via the `Origin` header).
 
 ## Data (Cloudflare D1 `almighty-db`, binding `DB`)
 
-Tables `users`, `sessions` (stores SHA-256 of the session token), `prayers` (includes the priest's `word`) are created automatically by `ensureSchema()`; there are no migration files. Change the schema with `CREATE ... IF NOT EXISTS` / additive `ALTER` statements in `ensureSchema()`.
+Tables `users` (incl. `personalize`), `sessions` (stores SHA-256 of the session token), `prayers` (includes the priest's `word`), `intentions`, `daily_prayers`, `moment_prayers`, `prayer_history` (only written when `personalize` is on; kept 60 days) are created automatically by `ensureSchema()`; there are no migration files. Change the schema with `CREATE ... IF NOT EXISTS` / additive `ALTER` statements in `ensureSchema()`.
 
 ## Settings (`wrangler.jsonc` → `vars`)
 
@@ -53,4 +61,4 @@ Tables `users`, `sessions` (stores SHA-256 of the session token), `prayers` (inc
 
 ## Planned
 
-Rate limiting on `/api/prayer`; "how to pray" guides; Sign in with Apple (needs Apple Developer membership); AdSense once the custom domain is live.
+Rate limiting on `/api/prayer`; home-screen app (PWA) with daily reminder notifications; "how to pray" guides; Sign in with Apple (needs Apple Developer membership); AdSense once the custom domain is live.

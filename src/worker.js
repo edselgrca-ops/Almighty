@@ -8,9 +8,13 @@
 //   GET    /api/prayers         the user's saved prayers
 //   POST   /api/prayers         save a prayer
 //   DELETE /api/prayers/:id     remove a saved prayer
+//   GET    /api/today           a ready prayer: personal (intentions/history) or for this moment
+//   GET/POST /api/intentions, PATCH/DELETE /api/intentions/:id   the user's prayer intentions
+//   GET/PUT  /api/settings      personalisation opt-in
 //   GET    /ads.txt             AdSense authorised-seller file (from ADSENSE_CLIENT)
 
 import { VERSES } from './verses.js';
+import { churchDay, seasonPhrase, partOfDay } from './calendar.js';
 
 const MODEL = '@cf/meta/llama-3.1-8b-instruct-fast';
 const SESSION_DAYS = 30;
@@ -32,6 +36,16 @@ const INTRO_TASK =
   'Reply with only one or two short sentences (no more than 40 words) to the person, as their fatherly priest. ' +
   'Begin with "My child," acknowledge with tenderness what they are going through, then offer them the prayer that follows, ' +
   'for example "Here is a prayer for you; pray it slowly, and know God is near." Do not write the prayer itself.';
+
+const MOMENT_INTRO_TASK =
+  'Reply with only one or two short sentences (no more than 40 words) to the person, as their fatherly priest. ' +
+  'Begin with "My child," and gently mention the time of day and the day or season in the Church year you are given, ' +
+  'then offer them the prayer that follows. Do not guess at their troubles. Do not write the prayer itself.';
+
+const INTENTIONS_INTRO_TASK =
+  'Reply with only one or two short sentences (no more than 40 words) to the person, as their fatherly priest. ' +
+  'Begin with "My child," and tenderly show that you remember what they are carrying, then offer them today\'s prayer ' +
+  'for their intentions. Do not write the prayer itself.';
 
 const PRAYER_TASK =
   'Write the prayer for them to pray in their own voice (first person "I"), 130 to 180 words, with your warmth and fatherly ' +
@@ -104,10 +118,27 @@ async function ensureSchema(db) {
       verse_ids TEXT NOT NULL DEFAULT '[]', created_at INTEGER NOT NULL)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS prayers_by_user ON prayers (user_id, created_at DESC)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS sessions_by_user ON sessions (user_id)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS intentions (
+      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, text TEXT NOT NULL, due_date TEXT,
+      status TEXT NOT NULL DEFAULT 'active', followed_up INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS intentions_by_user ON intentions (user_id, status)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS daily_prayers (
+      user_id TEXT NOT NULL, date TEXT NOT NULL, basis TEXT NOT NULL, word TEXT NOT NULL, prayer TEXT NOT NULL,
+      verse_ids TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (user_id, date))`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS moment_prayers (
+      key TEXT PRIMARY KEY, word TEXT NOT NULL, prayer TEXT NOT NULL, verse_ids TEXT NOT NULL, created_at INTEGER NOT NULL)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS prayer_history (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, topic TEXT NOT NULL, created_at INTEGER NOT NULL)`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS history_by_user ON prayer_history (user_id, created_at DESC)`),
   ]);
   const { results: cols } = await db.prepare(`PRAGMA table_info(prayers)`).all();
   if (!cols.some(c => c.name === 'word')) {
     await db.prepare(`ALTER TABLE prayers ADD COLUMN word TEXT NOT NULL DEFAULT ''`).run();
+  }
+  const { results: userCols } = await db.prepare(`PRAGMA table_info(users)`).all();
+  if (!userCols.some(c => c.name === 'personalize')) {
+    await db.prepare(`ALTER TABLE users ADD COLUMN personalize INTEGER NOT NULL DEFAULT 0`).run();
   }
   schemaReady = true;
 }
@@ -117,11 +148,11 @@ async function currentUser(request, env) {
   if (!token) return null;
   await ensureSchema(env.DB);
   const row = await env.DB.prepare(
-    `SELECT u.id, u.email, u.name, u.picture, s.expires_at FROM sessions s
+    `SELECT u.id, u.email, u.name, u.picture, u.personalize, s.expires_at FROM sessions s
      JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`
   ).bind(await sha256(token)).first();
   if (!row || row.expires_at < Date.now()) return null;
-  return { id: row.id, email: row.email, name: row.name, picture: row.picture };
+  return { id: row.id, email: row.email, name: row.name, picture: row.picture, personalize: !!row.personalize };
 }
 
 // ───────────────────────── Google sign-in ─────────────────────────
@@ -220,6 +251,9 @@ async function handleDeleteAccount(request, env) {
   if (!user) return err('Please sign in first.', 401);
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM prayers WHERE user_id = ?`).bind(user.id),
+    env.DB.prepare(`DELETE FROM intentions WHERE user_id = ?`).bind(user.id),
+    env.DB.prepare(`DELETE FROM daily_prayers WHERE user_id = ?`).bind(user.id),
+    env.DB.prepare(`DELETE FROM prayer_history WHERE user_id = ?`).bind(user.id),
     env.DB.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(user.id),
     env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(user.id),
   ]);
@@ -318,11 +352,11 @@ async function pickVerses(env, topic) {
   return ids;
 }
 
-async function askPriest(env, task, topic, maxTokens, temperature) {
+async function askPriest(env, task, request, maxTokens, temperature) {
   const result = await env.AI.run(MODEL, {
     messages: [
       { role: 'system', content: PERSONA + '\n\n' + task },
-      { role: 'user', content: 'I would like you to generate me a prayer for: ' + topic },
+      { role: 'user', content: request },
     ],
     max_tokens: maxTokens,
     temperature,
@@ -349,13 +383,14 @@ function cleanIntro(text) {
   return /^my child/i.test(intro) ? intro : '';
 }
 
-async function generatePrayer(env, topic) {
+async function generatePrayer(env, topic, { request, introTask = INTRO_TASK } = {}) {
+  request = request || 'I would like you to generate me a prayer for: ' + topic;
   const [introRaw, prayerRaw] = await Promise.all([
-    askPriest(env, INTRO_TASK, topic, 90, 0.7).catch(() => ''),
-    askPriest(env, PRAYER_TASK, topic, 420, 0.8),
+    askPriest(env, introTask, request, 90, 0.7).catch(() => ''),
+    askPriest(env, PRAYER_TASK, request, 420, 0.8),
   ]);
   let prayer = cleanPrayer(prayerRaw);
-  if (!prayer) prayer = cleanPrayer(await askPriest(env, PRAYER_TASK, topic, 420, 0.6)) || prayerRaw;
+  if (!prayer) prayer = cleanPrayer(await askPriest(env, PRAYER_TASK, request, 420, 0.6)) || prayerRaw;
   return { word: cleanIntro(introRaw), prayer };
 }
 
@@ -368,6 +403,7 @@ async function handlePrayer(request, env) {
   try {
     const [{ word, prayer }, verseIds] = await Promise.all([generatePrayer(env, topic), pickVerses(env, topic)]);
     if (!prayer) return err('Prayer generation failed. Please try again.', 502);
+    await recordHistory(request, env, topic);
     return json({ word, prayer, verses: expandVerses(verseIds), translation: 'World English Bible' });
   } catch (e) {
     console.error('Workers AI error', e);
@@ -378,6 +414,243 @@ async function handlePrayer(request, env) {
       limited ? 429 : 502
     );
   }
+}
+
+// ───────────────────────── personalisation ─────────────────────────
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function aiErrorResponse(e) {
+  console.error('Workers AI error', e);
+  const limited = /limit|quota|neuron|429/i.test(String(e && e.message));
+  return err(
+    limited ? 'Almighty has reached today’s prayer limit. Please try again tomorrow.' : 'Prayer generation failed. Please try again.',
+    limited ? 429 : 502
+  );
+}
+
+// Remember what a signed-in user prays about, only if they have opted in.
+async function recordHistory(request, env, topic) {
+  try {
+    const user = await currentUser(request, env);
+    if (!user || !user.personalize) return;
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO prayer_history (user_id, topic, created_at) VALUES (?, ?, ?)`).bind(user.id, topic, Date.now()),
+      env.DB.prepare(`DELETE FROM prayer_history WHERE user_id = ? AND created_at < ?`).bind(user.id, Date.now() - 60 * 86400_000),
+    ]);
+  } catch (e) {
+    console.warn('History not recorded:', e.message);
+  }
+}
+
+// Accept the visitor's local date only if it is plausibly "today" somewhere on Earth.
+function localDate(url) {
+  const date = url.searchParams.get('date') || '';
+  const hour = Math.min(23, Math.max(0, parseInt(url.searchParams.get('hour') || '12', 10) || 0));
+  if (!ISO_DATE.test(date)) return null;
+  const t = Date.parse(date + 'T00:00:00Z');
+  if (!Number.isFinite(t) || Math.abs(t - Date.now()) > 2.2 * 86400_000) return null;
+  return { date, hour };
+}
+
+function formatDue(date) {
+  if (!date) return '';
+  return new Date(date + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+}
+
+const PART_THEMES = {
+  morning: 'morning new day dedication guidance',
+  afternoon: 'strength work perseverance peace',
+  evening: 'evening reflection gratitude peace',
+  night: 'evening night rest sleep peace protection',
+};
+const SEASON_THEMES = {
+  Advent: 'hope waiting new beginnings',
+  Christmas: 'love of god joy gratitude',
+  Lent: 'repentance forgiveness renewal',
+  'Holy Week': 'redemption love of god forgiveness',
+  Easter: 'eternal life hope joy',
+  'Ordinary Time': 'faith trust',
+};
+
+async function momentPrayer(env, date, hour, day) {
+  const part = partOfDay(hour);
+  const key = `${date}|${part}`;
+  const cached = await env.DB.prepare(`SELECT word, prayer, verse_ids FROM moment_prayers WHERE key = ?`).bind(key).first();
+  if (cached) return { word: cached.word, prayer: cached.prayer, verses: expandVerses(safeParse(cached.verse_ids)) };
+
+  const occasion = `this ${day.weekday} ${part}` + (day.feast ? `, the feast of ${day.feast},` : '') + ` in ${seasonPhrase(day.season)}`;
+  const request = `It is ${occasion}. I would like you to generate me a ${part} prayer for today.`;
+  const [{ word, prayer }, verseIds] = await Promise.all([
+    generatePrayer(env, occasion, { request, introTask: MOMENT_INTRO_TASK }),
+    pickVerses(env, `${PART_THEMES[part]} ${SEASON_THEMES[day.season] || ''}`),
+  ]);
+  if (!prayer) throw new Error('Empty prayer');
+  await env.DB.batch([
+    env.DB.prepare(`INSERT OR IGNORE INTO moment_prayers (key, word, prayer, verse_ids, created_at) VALUES (?, ?, ?, ?, ?)`)
+      .bind(key, word, prayer, JSON.stringify(verseIds), Date.now()),
+    env.DB.prepare(`DELETE FROM moment_prayers WHERE created_at < ?`).bind(Date.now() - 4 * 86400_000),
+  ]);
+  return { word, prayer, verses: expandVerses(verseIds) };
+}
+
+async function personalPrayer(env, user, date, hour, day, intentions, topics, refresh) {
+  const basis = await sha256(JSON.stringify([intentions.map(i => [i.text, i.due_date]), topics]));
+  if (!refresh) {
+    const cached = await env.DB.prepare(`SELECT basis, word, prayer, verse_ids FROM daily_prayers WHERE user_id = ? AND date = ?`)
+      .bind(user.id, date).first();
+    if (cached && cached.basis === basis) {
+      return { word: cached.word, prayer: cached.prayer, verses: expandVerses(safeParse(cached.verse_ids)) };
+    }
+  }
+  const lines = [];
+  if (intentions.length) {
+    lines.push('Please pray with me today for these intentions of mine:');
+    intentions.forEach((i, n) => lines.push(`${n + 1}. ${i.text}${i.due_date ? ` (on ${formatDue(i.due_date)})` : ''}`));
+  }
+  if (topics.length) lines.push(`Lately I have also been praying about: ${topics.join('; ')}.`);
+  lines.push(`It is ${day.weekday} ${partOfDay(hour)}${day.feast ? `, the feast of ${day.feast}` : ''}, in ${seasonPhrase(day.season)}.`);
+  lines.push('I would like you to generate me a prayer for today that brings all of this to God.');
+  const request = lines.join('\n');
+  const verseTopic = [...intentions.map(i => i.text), ...topics].join(' ');
+
+  const [{ word, prayer }, verseIds] = await Promise.all([
+    generatePrayer(env, verseTopic, { request, introTask: INTENTIONS_INTRO_TASK }),
+    pickVerses(env, verseTopic),
+  ]);
+  if (!prayer) throw new Error('Empty prayer');
+  await env.DB.prepare(
+    `INSERT INTO daily_prayers (user_id, date, basis, word, prayer, verse_ids, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(user_id, date) DO UPDATE SET basis = excluded.basis, word = excluded.word, prayer = excluded.prayer,
+       verse_ids = excluded.verse_ids, created_at = excluded.created_at`
+  ).bind(user.id, date, basis, word, prayer, JSON.stringify(verseIds), Date.now()).run();
+  return { word, prayer, verses: expandVerses(verseIds) };
+}
+
+async function handleToday(request, env, url) {
+  const when = localDate(url);
+  if (!when) return err('Please send your local date.', 400);
+  const { date, hour } = when;
+  const day = churchDay(date);
+  await ensureSchema(env.DB);
+  const user = await currentUser(request, env);
+  const context = { date, weekday: day.weekday, season: day.season, feast: day.feast, partOfDay: partOfDay(hour) };
+
+  let intentions = [], topics = [], followUps = [];
+  if (user) {
+    intentions = (await env.DB.prepare(
+      `SELECT id, text, due_date FROM intentions WHERE user_id = ? AND status = 'active' ORDER BY created_at ASC LIMIT 12`
+    ).bind(user.id).all()).results;
+    followUps = intentions
+      .filter(i => i.due_date && i.due_date < date)
+      .slice(0, 3);
+    if (followUps.length) {
+      const ids = followUps.map(i => i.id);
+      const rows = (await env.DB.prepare(
+        `SELECT id FROM intentions WHERE user_id = ? AND followed_up = 0 AND id IN (${ids.map(() => '?').join(',')})`
+      ).bind(user.id, ...ids).all()).results.map(r => r.id);
+      followUps = followUps.filter(i => rows.includes(i.id));
+    }
+    if (user.personalize) {
+      topics = (await env.DB.prepare(
+        `SELECT topic FROM prayer_history WHERE user_id = ? AND created_at > ? ORDER BY created_at DESC LIMIT 8`
+      ).bind(user.id, Date.now() - 21 * 86400_000).all()).results.map(r => r.topic.slice(0, 120));
+      topics = [...new Set(topics)];
+    }
+  }
+
+  try {
+    const personal = intentions.length > 0 || topics.length > 0;
+    const result = personal
+      ? await personalPrayer(env, user, date, hour, day, intentions, topics, url.searchParams.get('refresh') === '1')
+      : await momentPrayer(env, date, hour, day);
+    return json({
+      kind: personal ? 'personal' : 'moment',
+      context,
+      intentions: intentions.map(i => ({ id: i.id, text: i.text })),
+      usesHistory: topics.length > 0,
+      followUps: followUps.map(i => ({ id: i.id, text: i.text, dueDate: i.due_date, dueLabel: formatDue(i.due_date) })),
+      ...result,
+    });
+  } catch (e) {
+    return aiErrorResponse(e);
+  }
+}
+
+const MAX_INTENTIONS = 30;
+
+async function handleIntentions(request, env, idFromPath) {
+  const user = await currentUser(request, env);
+  if (!user) return err('Please sign in to keep prayer intentions.', 401);
+  const now = Date.now();
+
+  if (request.method === 'GET' && !idFromPath) {
+    const { results } = await env.DB.prepare(
+      `SELECT id, text, due_date, status, created_at FROM intentions WHERE user_id = ?
+       ORDER BY CASE status WHEN 'active' THEN 0 ELSE 1 END, created_at DESC LIMIT 100`
+    ).bind(user.id).all();
+    return json({
+      personalize: user.personalize,
+      intentions: results.map(r => ({ id: r.id, text: r.text, dueDate: r.due_date, status: r.status, createdAt: r.created_at })),
+    });
+  }
+
+  const body = request.method === 'GET' || request.method === 'DELETE' ? {} : await readJson(request);
+  const cleanText = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  const cleanDue = v => (v && ISO_DATE.test(String(v)) ? String(v) : null);
+
+  if (request.method === 'POST' && !idFromPath) {
+    const text = cleanText(body.text);
+    if (!text) return err('Write a few words about what or who you are praying for.', 400);
+    const { n } = await env.DB.prepare(`SELECT COUNT(*) AS n FROM intentions WHERE user_id = ? AND status = 'active'`).bind(user.id).first();
+    if (n >= MAX_INTENTIONS) return err(`You can keep up to ${MAX_INTENTIONS} active intentions.`, 409);
+    const id = crypto.randomUUID();
+    const due = cleanDue(body.dueDate);
+    await env.DB.prepare(
+      `INSERT INTO intentions (id, user_id, text, due_date, status, followed_up, created_at, updated_at) VALUES (?, ?, ?, ?, 'active', 0, ?, ?)`
+    ).bind(id, user.id, text, due, now, now).run();
+    return json({ intention: { id, text, dueDate: due, status: 'active', createdAt: now } }, 201);
+  }
+
+  if (request.method === 'PATCH' && idFromPath) {
+    const sets = [], vals = [];
+    if ('text' in body) { const t = cleanText(body.text); if (!t) return err('Intention cannot be empty.', 400); sets.push('text = ?'); vals.push(t); }
+    if ('dueDate' in body) { sets.push('due_date = ?', 'followed_up = 0'); vals.push(cleanDue(body.dueDate)); }
+    if ('status' in body) {
+      if (!['active', 'answered'].includes(body.status)) return err('Unknown status.', 400);
+      sets.push('status = ?'); vals.push(body.status);
+    }
+    if (body.followedUp) sets.push('followed_up = 1');
+    if (!sets.length) return err('Nothing to change.', 400);
+    sets.push('updated_at = ?'); vals.push(now);
+    await env.DB.prepare(`UPDATE intentions SET ${sets.join(', ')} WHERE id = ? AND user_id = ?`)
+      .bind(...vals, idFromPath, user.id).run();
+    return json({ ok: true });
+  }
+
+  if (request.method === 'DELETE' && idFromPath) {
+    await env.DB.prepare(`DELETE FROM intentions WHERE id = ? AND user_id = ?`).bind(idFromPath, user.id).run();
+    return json({ ok: true });
+  }
+  return err('Method not allowed', 405);
+}
+
+async function handleSettings(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return err('Please sign in first.', 401);
+  if (request.method === 'GET') return json({ personalize: user.personalize });
+  if (request.method === 'PUT') {
+    const { personalize } = await readJson(request);
+    const on = personalize ? 1 : 0;
+    const stmts = [env.DB.prepare(`UPDATE users SET personalize = ? WHERE id = ?`).bind(on, user.id)];
+    if (!on) {
+      stmts.push(env.DB.prepare(`DELETE FROM prayer_history WHERE user_id = ?`).bind(user.id));
+      stmts.push(env.DB.prepare(`DELETE FROM daily_prayers WHERE user_id = ?`).bind(user.id));
+    }
+    await env.DB.batch(stmts);
+    return json({ personalize: !!on });
+  }
+  return err('Method not allowed', 405);
 }
 
 // ───────────────────────── router ─────────────────────────
@@ -422,6 +695,11 @@ export default {
       if (path === '/api/me' && request.method === 'DELETE') return await handleDeleteAccount(request, env);
       if (path === '/api/logout') return await handleLogout(request, env);
       if (path === '/api/prayers') return await handlePrayers(request, env, null);
+      if (path === '/api/today' && request.method === 'GET') return await handleToday(request, env, url);
+      if (path === '/api/intentions') return await handleIntentions(request, env, null);
+      const im = path.match(/^\/api\/intentions\/([0-9a-f-]{36})$/);
+      if (im) return await handleIntentions(request, env, im[1]);
+      if (path === '/api/settings') return await handleSettings(request, env);
       const m = path.match(/^\/api\/prayers\/([0-9a-f-]{36})$/);
       if (m) return await handlePrayers(request, env, m[1]);
       return err('Not found', 404);

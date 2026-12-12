@@ -179,6 +179,62 @@
     .empty-state { text-align: center; padding: 48px 0; color: var(--text-tertiary); font-size: 14px; }
     .empty-state .mark { font-family: var(--serif); font-size: 28px; display: block; margin-bottom: 8px; }
 
+    /* TODAY */
+    .today-wrap { max-width: 680px; margin: 0 auto 44px; padding: 0 20px; }
+    .today-card { margin-top: 0; }
+    .today-head { padding: 20px 24px 0; }
+    .today-context { font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--text-tertiary); }
+    .today-title { font-family: var(--serif); font-size: 23px; font-weight: 400; margin-top: 4px; line-height: 1.3; }
+    .today-feast { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+    .today-for { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; align-items: center; }
+    .today-for span.lbl { font-size: 12px; color: var(--text-tertiary); margin-right: 2px; }
+    .pill { font-size: 12px; padding: 3px 10px; border-radius: 99px; background: var(--bg-secondary); border: 0.5px solid var(--border); color: var(--text-secondary); }
+    .today-note { font-size: 13px; color: var(--text-secondary); margin-top: 12px; text-align: center; font-weight: 300; }
+    .today-note a { color: var(--text); }
+    .skeleton { padding: 24px; }
+    .skeleton div { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--bg-secondary), var(--bg-tertiary), var(--bg-secondary)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; margin-bottom: 12px; }
+    @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .skeleton div { animation: none; } }
+    .followup { border: 0.5px solid var(--border-md); border-radius: var(--radius-lg); padding: 16px 20px; margin-bottom: 12px; background: var(--bg-secondary); }
+    .followup p { font-size: 14px; margin-bottom: 12px; }
+    .followup p em { font-family: var(--serif); }
+    .followup .card-actions { padding: 0; border: 0; }
+    .checkin { text-align: center; margin-top: 28px; }
+    .checkin-title { font-family: var(--serif); font-size: 18px; margin-bottom: 12px; }
+    .checkin .quick-chips { justify-content: center; margin-bottom: 0; }
+
+    /* INTENTIONS */
+    .add-intention { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; margin-bottom: 8px; }
+    .add-intention input { font: inherit; font-size: 14px; color: var(--text); background: var(--bg-secondary); border: 0.5px solid var(--border-md); border-radius: var(--radius); padding: 10px 12px; min-width: 0; }
+    .add-intention input:focus { outline: none; border-color: var(--border-strong); }
+    .add-intention input[type=date] { color-scheme: light dark; }
+    .field-hint { font-size: 12px; color: var(--text-tertiary); margin-bottom: 22px; }
+    .intention-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
+    .intention { display: flex; align-items: center; gap: 12px; border: 0.5px solid var(--border-md); border-radius: var(--radius-lg); padding: 12px 14px 12px 18px; }
+    .intention-main { flex: 1; min-width: 0; }
+    .intention-text { font-size: 14.5px; overflow-wrap: anywhere; }
+    .intention-due { font-size: 12px; color: var(--text-tertiary); }
+    .intention .card-actions { padding: 0; border: 0; flex-wrap: nowrap; }
+    .intention.answered .intention-text { color: var(--text-secondary); }
+    details.answered-list summary { cursor: pointer; font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; }
+    .setting { display: flex; gap: 14px; align-items: flex-start; border-top: 0.5px solid var(--border); padding-top: 22px; margin-top: 8px; }
+    .setting h3 { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+    .setting p { font-size: 13px; color: var(--text-secondary); font-weight: 300; }
+    .switch { position: relative; width: 42px; height: 24px; flex: none; margin-top: 2px; }
+    .switch input { opacity: 0; width: 100%; height: 100%; position: absolute; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+    .switch span { position: absolute; inset: 0; border-radius: 99px; background: var(--bg-tertiary); border: 0.5px solid var(--border-md); transition: background .15s; }
+    .switch span::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-tertiary); transition: transform .15s, background .15s; }
+    .switch input:checked + span { background: var(--text); }
+    .switch input:checked + span::after { transform: translateX(18px); background: var(--bg); }
+    .switch input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 2px; }
+    @media (max-width: 640px) {
+      .add-intention { grid-template-columns: 1fr 1fr; }
+      .add-intention input[type=text] { grid-column: 1 / -1; }
+      .today-wrap { padding: 0 16px; }
+      .today-head { padding: 18px 18px 0; }
+      .intention { flex-wrap: wrap; }
+    }
+
     /* ADS */
     .ad-slot { display: none; margin: 28px auto 0; max-width: 728px; }
     .ad-slot.live { display: block; }
@@ -219,6 +275,7 @@
     <a class="nav-link" data-page="home" href="#home">Home</a>
     <a class="nav-link" data-page="pray" href="#pray">Pray</a>
     <a class="nav-link" data-page="categories" href="#categories">Categories</a>
+    <a class="nav-link" data-page="intentions" href="#intentions">Intentions</a>
     <a class="nav-link" data-page="saved" href="#saved">Saved</a>
   </nav>
   <div class="nav-right">
@@ -229,6 +286,7 @@
         <div class="account-name" id="accountName"></div>
         <div class="account-email" id="accountEmail"></div>
       </div>
+      <a class="menu-item" href="#intentions" role="menuitem">My intentions</a>
       <a class="menu-item" href="#saved" role="menuitem">Saved prayers</a>
       <button class="menu-item" id="signOutBtn" role="menuitem">Sign out</button>
       <button class="menu-item danger" id="deleteAccountBtn" role="menuitem">Delete account and data</button>
@@ -247,6 +305,24 @@
       <div class="hero-actions">
         <a class="btn btn-dark" href="#pray">Write my prayer →</a>
         <a class="btn btn-ghost" href="#categories">Browse by topic</a>
+      </div>
+    </div>
+    <div class="today-wrap" id="today">
+      <div id="followUps"></div>
+      <div id="todayCard"></div>
+      <div id="todayNote"></div>
+      <div class="checkin">
+        <p class="checkin-title">How is your heart today?</p>
+        <div class="quick-chips">
+          <button class="chip" data-mood="grateful">Grateful</button>
+          <button class="chip" data-mood="anxious">Anxious</button>
+          <button class="chip" data-mood="weary">Weary</button>
+          <button class="chip" data-mood="grieving">Grieving</button>
+          <button class="chip" data-mood="hopeful">Hopeful</button>
+          <button class="chip" data-mood="lonely">Lonely</button>
+          <button class="chip" data-mood="joyful">Joyful</button>
+          <button class="chip" data-mood="overwhelmed">Overwhelmed</button>
+        </div>
       </div>
     </div>
     <div class="features">
@@ -308,6 +384,13 @@
     </div>
   </section>
 
+  <!-- INTENTIONS -->
+  <section class="page" id="page-intentions">
+    <div class="container">
+      <div id="intentionsContent"></div>
+    </div>
+  </section>
+
   <!-- SAVED -->
   <section class="page" id="page-saved">
     <div class="container">
@@ -327,6 +410,7 @@
   <a class="tab" data-page="home" href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
   <a class="tab" data-page="pray" href="#pray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 8h10"/></svg>Pray</a>
   <a class="tab" data-page="categories" href="#categories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Topics</a>
+  <a class="tab" data-page="intentions" href="#intentions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Intentions</a>
   <a class="tab" data-page="saved" href="#saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>Saved</a>
 </nav>
 
@@ -377,6 +461,9 @@ const state = {
   user: null,
   saved: null,           // array once loaded
   current: null,         // { topic, prayer, verses, savedId }
+  today: null,           // response from /api/today
+  todayDirty: true,
+  intentions: null,      // { intentions, personalize } once loaded
   googleReady: false,
   googleInitialised: false,
 };
@@ -403,7 +490,7 @@ async function api(path, options = {}) {
 }
 
 // ─── ROUTING ─────────────────────────────────────────────
-const PAGES = ['home', 'pray', 'categories', 'saved'];
+const PAGES = ['home', 'pray', 'categories', 'intentions', 'saved'];
 function route() {
   const page = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
@@ -415,6 +502,8 @@ function route() {
   window.scrollTo(0, 0);
   closeMenu();
   if (page === 'saved') renderSaved(true);
+  if (page === 'intentions') renderIntentions(true);
+  if (page === 'home' && state.todayDirty && state.booted) loadToday();
   if (page === 'pray' && matchMedia('(min-width: 641px)').matches) $('prayerTopic').focus({ preventScroll: true });
 }
 
@@ -422,6 +511,243 @@ function goPray(topic) {
   $('prayerTopic').value = topic;
   updateCount();
   if (location.hash !== '#pray') location.hash = 'pray'; else route();
+}
+
+// ─── TODAY ───────────────────────────────────────────────
+const MOODS = {
+  grateful: 'I am feeling grateful today and want to thank God',
+  anxious: 'I am feeling anxious today and need God\'s peace',
+  weary: 'I am feeling weary and worn out today',
+  grieving: 'I am grieving today and need comfort',
+  hopeful: 'I am feeling hopeful today',
+  lonely: 'I am feeling lonely today',
+  joyful: 'I am feeling joyful today and want to praise God',
+  overwhelmed: 'I am feeling overwhelmed today',
+};
+const PART_TITLES = { morning: 'this morning', afternoon: 'this afternoon', evening: 'this evening', night: 'tonight' };
+
+function localNow() {
+  const d = new Date();
+  const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return { date, hour: d.getHours() };
+}
+
+const capitalise = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+
+async function loadToday(refresh) {
+  state.todayDirty = false;
+  const { date, hour } = localNow();
+  $('todayCard').innerHTML = `<article class="prayer-card today-card"><div class="today-head"><p class="today-context">Preparing your prayer</p></div><div class="skeleton"><div style="width:70%"></div><div></div><div style="width:85%"></div><div style="width:60%"></div></div></article>`;
+  try {
+    state.today = await api(`/api/today?date=${date}&hour=${hour}${refresh ? '&refresh=1' : ''}`);
+    state.today.savedId = null;
+    renderToday();
+  } catch (e) {
+    $('todayCard').innerHTML = `<article class="prayer-card today-card"><div class="today-head"><p class="today-context">Prayer for today</p></div><p class="prayer-text" style="color:var(--text-secondary)">${esc(e.message)}</p><div class="card-actions"><button class="action-btn" id="todayRetry">Try again</button></div></article>`;
+    $('todayRetry').onclick = () => loadToday();
+    state.todayDirty = true;
+  }
+}
+
+function renderToday() {
+  const t = state.today;
+  if (!t) return;
+  const c = t.context;
+  const personal = t.kind === 'personal';
+  const title = personal ? 'Your prayer for today' : 'A prayer for ' + PART_TITLES[c.partOfDay];
+  const forPills = personal && t.intentions.length
+    ? `<div class="today-for"><span class="lbl">Praying for</span>${t.intentions.map(i => `<span class="pill">${esc(i.text)}</span>`).join('')}</div>` : '';
+  const saveLabel = t.savedId ? 'Saved ✓' : (state.user ? 'Save prayer' : 'Sign in to save');
+  $('todayCard').innerHTML = `
+    <article class="prayer-card today-card">
+      <div class="today-head">
+        <p class="today-context">${esc(c.weekday)} · ${esc(c.season)}</p>
+        <h2 class="today-title">${title}</h2>
+        ${c.feast ? `<p class="today-feast">✝ ${esc(capitalise(c.feast))}</p>` : ''}
+        ${forPills}
+      </div>
+      ${wordHtml(t.word)}
+      <p class="prayer-text">${esc(t.prayer)}</p>
+      ${versesHtml(t.verses)}
+      <div class="card-actions">
+        <button class="action-btn primary" data-today="save" ${t.savedId ? 'disabled' : ''}>${saveLabel}</button>
+        <button class="action-btn" data-today="copy">Copy</button>
+        <button class="action-btn" data-today="share">Share</button>
+        ${personal ? '<button class="action-btn" data-today="refresh">A new prayer</button><a class="action-btn" href="#intentions">Edit intentions</a>' : ''}
+      </div>
+    </article>`;
+
+  let note = '';
+  if (!state.user) note = 'Sign in and add your intentions, and this prayer will be for the people and things on your heart each day.';
+  else if (!personal) note = 'Add the people and situations you\'re praying for, and this prayer will carry them to God each day. <a href="#intentions">Add intentions</a>';
+  $('todayNote').innerHTML = note ? `<p class="today-note">${note}</p>` : '';
+
+  $('followUps').innerHTML = (t.followUps || []).map(f => `
+    <div class="followup" data-id="${esc(f.id)}">
+      <p><em>${esc(f.text)}</em> was on ${esc(f.dueLabel)}. How did it go?</p>
+      <div class="card-actions">
+        <button class="action-btn primary" data-follow="thanks">Give thanks</button>
+        <button class="action-btn" data-follow="keep">Keep praying</button>
+        <button class="action-btn" data-follow="remove">Remove</button>
+      </div>
+    </div>`).join('');
+}
+
+async function onTodayClick(e) {
+  const act = e.target.closest('[data-today]')?.dataset.today;
+  const t = state.today;
+  if (act && t) {
+    const label = t.kind === 'personal' ? 'Prayer for my intentions' : `A prayer for ${PART_TITLES[t.context.partOfDay]} (${t.context.weekday})`;
+    if (act === 'copy') copyText(prayerAsText(t));
+    if (act === 'share') sharePrayer(t);
+    if (act === 'refresh') loadToday(true);
+    if (act === 'save') {
+      if (!state.user) { showToast('Sign in with Google (top right) to save prayers.'); return; }
+      try {
+        const { prayer } = await api('/api/prayers', { method: 'POST', body: { topic: label, text: t.prayer, word: t.word, verseIds: t.verses.map(v => v.id) } });
+        t.savedId = prayer.id;
+        if (state.saved) state.saved.unshift(prayer);
+        renderToday();
+        showToast('Prayer saved');
+      } catch (err) { showToast(err.message); }
+    }
+    return;
+  }
+  const follow = e.target.closest('[data-follow]');
+  if (follow) {
+    const box = follow.closest('.followup');
+    const id = box.dataset.id;
+    const item = (t.followUps || []).find(f => f.id === id);
+    try {
+      if (follow.dataset.follow === 'thanks') {
+        await api('/api/intentions/' + id, { method: 'PATCH', body: { status: 'answered', followedUp: true } });
+        markIntentionsChanged();
+        goPray('Thanksgiving to God for this answered prayer: ' + item.text);
+        generatePrayer();
+        return;
+      }
+      if (follow.dataset.follow === 'keep') await api('/api/intentions/' + id, { method: 'PATCH', body: { followedUp: true } });
+      if (follow.dataset.follow === 'remove') await api('/api/intentions/' + id, { method: 'DELETE' });
+      t.followUps = t.followUps.filter(f => f.id !== id);
+      box.remove();
+      markIntentionsChanged();
+      if (follow.dataset.follow === 'remove') loadToday();
+    } catch (err) { showToast(err.message); }
+  }
+}
+
+function markIntentionsChanged() {
+  state.intentions = null;
+  state.todayDirty = true;
+}
+
+// ─── INTENTIONS ──────────────────────────────────────────
+async function renderIntentions(refresh) {
+  const box = $('intentionsContent');
+  const header = `<div class="page-header"><h2>My intentions</h2><p>The people and situations you're praying for. Your prayer for today, on the home page, carries them to God each day.</p></div>`;
+  if (!state.user) {
+    box.innerHTML = `${header}
+      <div class="gate">
+        <h3>Pray for what's on your heart, every day</h3>
+        <p>Sign in with Google to keep a list of intentions, such as a loved one's surgery or a job search, and receive a daily prayer for them.</p>
+        <div class="gsi-slot gate-signin"></div>
+      </div>`;
+    refreshSignInButtons();
+    return;
+  }
+  if (refresh || !state.intentions) {
+    if (!state.intentions) box.innerHTML = header + '<div class="spinner" style="display:block">Loading</div>';
+    try { state.intentions = await api('/api/intentions'); }
+    catch (e) {
+      if (e.status === 401) { setUser(null); return; }
+      box.innerHTML = header + `<div class="empty-state">${esc(e.message)}</div>`;
+      return;
+    }
+  }
+  const all = state.intentions.intentions;
+  const active = all.filter(i => i.status === 'active');
+  const answered = all.filter(i => i.status === 'answered');
+  const today = localNow().date;
+  const item = (i) => `
+    <div class="intention ${i.status}" data-id="${esc(i.id)}">
+      <div class="intention-main">
+        <div class="intention-text">${esc(i.text)}</div>
+        ${i.dueDate ? `<div class="intention-due">${i.dueDate < today ? 'Was on' : 'On'} ${esc(formatDue(i.dueDate))}</div>` : ''}
+      </div>
+      <div class="card-actions">
+        ${i.status === 'active'
+          ? '<button class="action-btn" data-int="answered" title="Mark as answered">Answered ✓</button>'
+          : '<button class="action-btn" data-int="active">Pray again</button>'}
+        <button class="action-btn" data-int="remove" aria-label="Remove">Remove</button>
+      </div>
+    </div>`;
+  box.innerHTML = `${header}
+    <form class="add-intention" id="addIntention">
+      <input type="text" id="intentionText" maxlength="200" placeholder="e.g. Mum's surgery, finding a job, my marriage" aria-label="New intention" required />
+      <input type="date" id="intentionDate" aria-label="Date (optional)" min="${today}" />
+      <button class="btn btn-dark" type="submit">Add</button>
+    </form>
+    <p class="field-hint">Add a date if it's tied to a day, like an exam or an operation, and we'll ask how it went afterwards.</p>
+    ${active.length ? `<div class="intention-list">${active.map(item).join('')}</div>`
+      : '<div class="empty-state" style="padding:24px 0 32px"><span class="mark">♡</span>No intentions yet. Add the first person or situation you\'re praying for.</div>'}
+    ${answered.length ? `<details class="answered-list"><summary>Answered prayers (${answered.length})</summary><div class="intention-list">${answered.map(item).join('')}</div></details>` : ''}
+    <div class="setting">
+      <label class="switch"><input type="checkbox" id="personalizeToggle" ${state.intentions.personalize ? 'checked' : ''} aria-describedby="personalizeHelp" /><span></span></label>
+      <div>
+        <h3>Personalise with my prayer history</h3>
+        <p id="personalizeHelp">When on, Almighty remembers what you ask it to pray about (for up to 60 days) and includes those themes in your prayer for today. Turning it off deletes that history.</p>
+      </div>
+    </div>`;
+}
+
+function formatDue(iso) {
+  return new Date(iso + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+async function onIntentionsSubmit(e) {
+  if (e.target.id !== 'addIntention') return;
+  e.preventDefault();
+  const text = $('intentionText').value.trim();
+  if (!text) return;
+  const btn = e.target.querySelector('button');
+  btn.disabled = true;
+  try {
+    await api('/api/intentions', { method: 'POST', body: { text, dueDate: $('intentionDate').value || null } });
+    markIntentionsChanged();
+    await renderIntentions(true);
+    showToast('Added. Your prayer for today will include it.');
+    $('intentionText').focus();
+  } catch (err) { showToast(err.message); btn.disabled = false; }
+}
+
+async function onIntentionsClick(e) {
+  const btn = e.target.closest('[data-int]');
+  if (!btn) return;
+  const id = btn.closest('.intention').dataset.id;
+  try {
+    if (btn.dataset.int === 'remove') {
+      if (!confirm('Remove this intention?')) return;
+      await api('/api/intentions/' + id, { method: 'DELETE' });
+    } else {
+      await api('/api/intentions/' + id, { method: 'PATCH', body: { status: btn.dataset.int, followedUp: true } });
+      if (btn.dataset.int === 'answered') showToast('Thanks be to God');
+    }
+    markIntentionsChanged();
+    renderIntentions(true);
+  } catch (err) { showToast(err.message); }
+}
+
+async function onIntentionsChange(e) {
+  if (e.target.id !== 'personalizeToggle') return;
+  const on = e.target.checked;
+  if (!on && !confirm('Turn off personalisation and delete your prayer history?')) { e.target.checked = true; return; }
+  try {
+    const r = await api('/api/settings', { method: 'PUT', body: { personalize: on } });
+    state.intentions.personalize = r.personalize;
+    if (state.user) state.user.personalize = r.personalize;
+    state.todayDirty = true;
+    showToast(on ? 'Personalisation on. New prayers will shape your daily prayer.' : 'Personalisation off. Your prayer history was deleted.');
+  } catch (err) { e.target.checked = !on; showToast(err.message); }
 }
 
 // ─── PRAYER ──────────────────────────────────────────────
@@ -640,6 +966,7 @@ function renderGoogleButton(el, size) {
 function refreshSignInButtons() {
   renderGoogleButton($('navSignIn'), 'medium');
   if ($('gateSignIn')) renderGoogleButton($('gateSignIn'), 'large');
+  document.querySelectorAll('.gate-signin').forEach(el => renderGoogleButton(el, 'large'));
 }
 
 async function onGoogleCredential(response) {
@@ -675,8 +1002,14 @@ async function migrateLocalSaves(googleSub) {
 }
 
 function setUser(user) {
+  const changed = (state.user && state.user.id) !== (user && user.id);
   state.user = user;
   state.saved = null;
+  state.intentions = null;
+  if (changed) {
+    state.todayDirty = true;
+    if (state.booted && (location.hash === '' || location.hash === '#home')) loadToday();
+  }
   const avatar = $('avatarBtn');
   if (user) {
     $('navSignIn').style.display = 'none';
@@ -695,6 +1028,7 @@ function setUser(user) {
   }
   if (state.current) renderCurrent();
   if (location.hash === '#saved') renderSaved(true);
+  if (location.hash === '#intentions') renderIntentions(true);
 }
 
 function toggleMenu() {
@@ -778,9 +1112,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-topic]');
     if (t) { goPray(t.dataset.topic); return; }
+    const mood = e.target.closest('[data-mood]');
+    if (mood) { goPray(MOODS[mood.dataset.mood]); generatePrayer(); return; }
     if (!e.target.closest('.nav-right')) closeMenu();
   });
   $('savedContent').addEventListener('click', onSavedClick);
+  $('today').addEventListener('click', onTodayClick);
+  $('intentionsContent').addEventListener('click', onIntentionsClick);
+  $('intentionsContent').addEventListener('submit', onIntentionsSubmit);
+  $('intentionsContent').addEventListener('change', onIntentionsChange);
   $('avatarBtn').addEventListener('click', toggleMenu);
   $('signOutBtn').addEventListener('click', signOut);
   $('deleteAccountBtn').addEventListener('click', deleteAccount);
@@ -788,6 +1128,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   try { state.config = await api('/api/config'); } catch {}
   try { const { user } = await api('/api/me'); if (user) setUser(user); } catch {}
+  state.booted = true;
+  if (state.todayDirty && (location.hash === '' || location.hash === '#home')) loadToday();
   watchGoogleScript();
   setupAds();
 });

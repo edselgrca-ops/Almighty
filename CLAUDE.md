@@ -4,7 +4,7 @@ Guidance for Claude when working in this repository.
 
 ## What this is
 
-Almighty is a Christian prayer site. A visitor describes what's on their heart; the site returns a short fatherly "word" from a priest (addressed "My child, …"), a prayer for them to pray in their own voice, and 3 related Bible verses. Signed-in users (Google) can save prayers and see them on any device.
+Almighty is a Christian prayer site. A visitor describes what's on their heart; the site returns a reply from a warm, fatherly priest character: one or two lines addressed "My child, …", then a prayer for them to pray in their own voice, and 3 related Bible verses. Signed-in users (Google) can save prayers and see them on any device.
 
 **Live URL:** https://almighty.edselgrca.workers.dev (Cloudflare Worker named `almighty`).
 
@@ -26,7 +26,7 @@ The `name` in `wrangler.jsonc` must stay `almighty` (it must match the Worker na
 
 | Route | Purpose |
 |---|---|
-| `POST /api/prayer` `{topic}` → `{word, prayer, verses}` | Workers AI (`@cf/meta/llama-3.1-8b-instruct-fast`) answers as a fatherly priest in two labelled parts (`WORD:` / `PRAYER:`, split by `splitWordAndPrayer`); a second call picks 3 verse IDs, with keyword and default fallbacks. The prompt forbids claiming to hear confession or give absolution, and directs anyone mentioning self-harm or danger to emergency help |
+| `POST /api/prayer` `{topic}` → `{word, prayer, verses}` | Workers AI (`@cf/meta/llama-3.1-8b-instruct-fast`) answers in the character of a warm, fatherly priest in two labelled parts (a short intro of at most 40 words, then the prayer) (`WORD:` / `PRAYER:`, split by `splitWordAndPrayer`); a second call picks 3 verse IDs, with keyword and default fallbacks. The prompt forbids claiming to hear confession or give absolution, and directs anyone mentioning self-harm or danger to emergency help |
 | `GET /api/config` | Google client ID and AdSense settings for the page |
 | `POST /api/auth/google` `{credential}` | Verifies the Google ID token (RS256 against Google JWKS, aud/iss/exp) and sets an HttpOnly `sid` session cookie (30 days) |
 | `GET /api/me`, `DELETE /api/me` | Current user; delete account and all data |

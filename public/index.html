@@ -125,10 +125,9 @@
     .prayer-card { margin-top: 22px; border: 0.5px solid var(--border-md); border-radius: var(--radius-lg); overflow: hidden; animation: fadeIn .3s ease; background: var(--bg); }
     .card-label { padding: 13px 20px; border-bottom: 0.5px solid var(--border); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--text-tertiary); }
     .prayer-text { font-family: var(--serif); font-size: 16.5px; line-height: 1.95; padding: 22px 24px 18px; white-space: pre-wrap; }
-    .word { padding: 20px 24px 18px; border-bottom: 0.5px solid var(--border); background: var(--bg-secondary); }
-    .word-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--text-tertiary); margin-bottom: 8px; }
-    .word-text { font-family: var(--serif); font-size: 15.5px; line-height: 1.85; color: var(--text-secondary); white-space: pre-wrap; }
-    .prayer-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--text-tertiary); padding: 18px 24px 0; }
+    .word { padding: 22px 24px 0; }
+    .word-text { font-family: var(--serif); font-size: 15.5px; line-height: 1.85; color: var(--text-secondary); font-style: italic; white-space: pre-wrap; }
+    .word + .prayer-text { padding-top: 14px; }
     .verses { padding: 4px 24px 20px; }
     .verses-title { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--text-tertiary); margin: 6px 0 12px; }
     .verse { border-left: 2px solid var(--border-md); padding: 2px 0 2px 14px; margin-bottom: 14px; }
@@ -193,8 +192,7 @@
       .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .container { padding: 30px 16px 36px; }
       .prayer-text { padding: 20px 18px 16px; font-size: 16px; }
-      .word { padding: 18px 18px 16px; }
-      .prayer-label { padding: 16px 18px 0; }
+      .word { padding: 20px 18px 0; }
       .verses { padding: 4px 18px 18px; }
       .card-actions { padding: 12px 14px; }
       .votd { padding: 22px 18px; }
@@ -437,7 +435,7 @@ async function generatePrayer() {
 
 function wordHtml(word) {
   if (!word) return '';
-  return `<div class="word"><p class="word-label">A word for you</p><p class="word-text">${esc(word)}</p></div>`;
+  return `<div class="word"><p class="word-text">${esc(word)}</p></div>`;
 }
 
 function versesHtml(verses) {
@@ -456,7 +454,6 @@ function renderCurrent() {
   $('prayerResult').innerHTML = `
     <article class="prayer-card">
       ${wordHtml(c.word)}
-      <p class="prayer-label">${c.word ? 'Pray with me' : 'Your prayer'}</p>
       <p class="prayer-text">${esc(c.prayer)}</p>
       ${versesHtml(c.verses)}
       <div class="card-actions">
@@ -556,7 +553,6 @@ async function renderSaved(refresh) {
         </button>
         <div class="saved-body">
           ${wordHtml(p.word)}
-          ${p.word ? '<p class="prayer-label">Pray with me</p>' : ''}
           <p class="prayer-text">${esc(p.text)}</p>
           ${versesHtml(p.verses)}
           <div class="card-actions">

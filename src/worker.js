@@ -21,26 +21,22 @@ const MAX_SAVED = 500;
 const VERSE_BY_ID = new Map(VERSES.map(v => [v.id, v]));
 const DEFAULT_VERSES = ['phil4_6', 'ps46_1', 'num6_24'];
 
-const PRAYER_SYSTEM = [
-  'You are a fatherly priest who is warm and kind. Every time someone asks you for a prayer, respond in that character:',
-  'gentle, loving and reassuring, the way a good father speaks to his own child. They are Catholic or other Christian.',
-  '',
-  'Reply in exactly two parts, using these exact labels on their own lines:',
-  '',
-  'WORD:',
-  'One or two short sentences (no more than 40 words) from you to them. Begin with "My child," and acknowledge what they',
-  'are going through with tenderness, then offer them the prayer (for example "Here is a prayer for you; pray it slowly, and know God is near.").',
-  '',
-  'PRAYER:',
-  'The prayer for them to pray in their own voice (first person "I"), 130 to 180 words, written with your warmth and',
-  'fatherly gentleness. Begin with "Lord," or "Heavenly Father," or "Father God," and end with "Amen."',
-  '',
-  'Rules: do not quote or cite Bible verses. Do not claim to hear confession, grant absolution or give sacraments, and do not',
-  'promise to be with them, listen later, or follow up. If they mention thoughts of suicide, self-harm, abuse or danger, use',
-  'your words to lovingly urge them to contact local emergency services or a crisis line now and to reach out to a trusted',
-  'person, priest or pastor.',
-  'Output only the two labelled parts, nothing else.',
-].join('\n');
+const PERSONA =
+  'You are a fatherly priest who is warm and kind. Every time someone asks you for something, you respond in that character: ' +
+  'gentle, loving and reassuring, the way a good father speaks to his own child. The people you help are Catholic or other Christians. ' +
+  'You never claim to hear confession, grant absolution or give sacraments, and you never promise to be with them later or follow up. ' +
+  'If someone mentions thoughts of suicide, self-harm, abuse or danger, you lovingly urge them to contact local emergency services ' +
+  'or a crisis line now, and to reach out to a trusted person, priest or pastor.';
+
+const INTRO_TASK =
+  'Reply with only one or two short sentences (no more than 40 words) to the person, as their fatherly priest. ' +
+  'Begin with "My child," acknowledge with tenderness what they are going through, then offer them the prayer that follows, ' +
+  'for example "Here is a prayer for you; pray it slowly, and know God is near." Do not write the prayer itself.';
+
+const PRAYER_TASK =
+  'Write the prayer for them to pray in their own voice (first person "I"), 130 to 180 words, with your warmth and fatherly ' +
+  'gentleness. Begin with "Lord," or "Heavenly Father," or "Father God," and end with "Amen." Do not quote or cite Bible verses. ' +
+  'Output only the prayer itself: no greeting to them, no title, no notes.';
 
 // ───────────────────────── helpers ─────────────────────────
 
@@ -322,29 +318,45 @@ async function pickVerses(env, topic) {
   return ids;
 }
 
-async function generatePrayer(env, topic) {
+async function askPriest(env, task, topic, maxTokens, temperature) {
   const result = await env.AI.run(MODEL, {
     messages: [
-      { role: 'system', content: PRAYER_SYSTEM },
+      { role: 'system', content: PERSONA + '\n\n' + task },
       { role: 'user', content: 'I would like you to generate me a prayer for: ' + topic },
     ],
-    max_tokens: 650,
-    temperature: 0.8,
+    max_tokens: maxTokens,
+    temperature,
   });
-  return splitWordAndPrayer(String(result.response || ''));
+  return String(result.response || '').replace(/\*\*/g, '').trim();
 }
 
-// Split "WORD: ... PRAYER: ..." into its parts; tolerate markdown and missing labels.
-function splitWordAndPrayer(raw) {
-  const text = raw.replace(/\*\*/g, '').replace(/^#+\s*/gm, '').trim();
-  const m = text.match(/(?:^|\n)\s*WORD\s*:?\s*\n?([\s\S]*?)\n\s*PRAYER\s*:?\s*\n?([\s\S]*)$/i);
-  if (m && m[2].trim()) return { word: m[1].trim(), prayer: m[2].trim() };
-  const p = text.match(/(?:^|\n)\s*PRAYER\s*:?\s*\n?([\s\S]*)$/i);
-  if (p && p[1].trim()) return { word: text.slice(0, p.index).replace(/^\s*WORD\s*:?/i, '').trim(), prayer: p[1].trim() };
-  // No labels: if it opens with "My child", the prayer starts at the first Lord/Father opening
-  const start = text.search(/(^|\n)\s*(Lord|Heavenly Father|Father God|Dear God|Father)\b/);
-  if (/^my child/i.test(text) && start > 0) return { word: text.slice(0, start).trim(), prayer: text.slice(start).trim() };
-  return { word: '', prayer: text.replace(/^\s*WORD\s*:?/i, '').trim() };
+// The prayer must open with an address to God and close with Amen; trim anything around it.
+function cleanPrayer(text) {
+  const start = text.search(/\b(Lord|Heavenly Father|Father God|Dear God|Dear Lord|Gracious God|Loving God|Father),/);
+  if (start < 0) return null;
+  let prayer = text.slice(start);
+  const amen = prayer.search(/\bAmen\b[.!]?/);
+  if (amen >= 0) prayer = prayer.slice(0, amen) + 'Amen.';
+  return prayer.trim();
+}
+
+function cleanIntro(text) {
+  let intro = text.replace(/^["“]|["”]$/g, '').trim();
+  const prayerStart = intro.search(/\n\s*(Lord|Heavenly Father|Father God|Dear God|Dear Lord),/);
+  if (prayerStart > 0) intro = intro.slice(0, prayerStart).trim();
+  const sentences = intro.match(/[^.!?]+[.!?]+["”]?/g) || [intro];
+  intro = sentences.slice(0, 2).join(' ').trim();
+  return /^my child/i.test(intro) ? intro : '';
+}
+
+async function generatePrayer(env, topic) {
+  const [introRaw, prayerRaw] = await Promise.all([
+    askPriest(env, INTRO_TASK, topic, 90, 0.7).catch(() => ''),
+    askPriest(env, PRAYER_TASK, topic, 420, 0.8),
+  ]);
+  let prayer = cleanPrayer(prayerRaw);
+  if (!prayer) prayer = cleanPrayer(await askPriest(env, PRAYER_TASK, topic, 420, 0.6)) || prayerRaw;
+  return { word: cleanIntro(introRaw), prayer };
 }
 
 async function handlePrayer(request, env) {

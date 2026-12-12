@@ -2,350 +2,772 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Almighty — A prayer for every moment</title>
-  <meta name="description" content="Tell us what's on your heart. Almighty crafts a personal Christian prayer — grounded in faith, written just for you." />
+  <meta name="description" content="Tell us what's on your heart. Almighty writes a personal Christian prayer for you, with Bible verses to pray alongside it." />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1c1c1a" media="(prefers-color-scheme: dark)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Almighty — A prayer for every moment" />
+  <meta property="og:description" content="A personal Christian prayer for whatever is on your heart, with Bible verses to pray alongside it." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1a18'/%3E%3Cpath d='M32 14v36M21 26h22' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://accounts.google.com/gsi/client" async defer id="gsiScript"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #ffffff; --bg-secondary: #f7f7f6; --bg-tertiary: #f0f0ee;
-      --text: #1a1a18; --text-secondary: #5a5a56; --text-tertiary: #9a9a94;
-      --border: rgba(0,0,0,0.08); --border-md: rgba(0,0,0,0.14);
+      --bg: #ffffff; --bg-secondary: #f7f7f6; --bg-tertiary: #efefed;
+      --text: #1a1a18; --text-secondary: #5a5a56; --text-tertiary: #8f8f89;
+      --border: rgba(0,0,0,0.08); --border-md: rgba(0,0,0,0.14); --border-strong: rgba(0,0,0,0.28);
+      --nav-bg: rgba(255,255,255,0.9);
       --serif: 'Lora', Georgia, serif; --sans: 'DM Sans', system-ui, sans-serif;
       --radius: 10px; --radius-lg: 14px;
+      --tabbar-h: 0px;
     }
-    html { scroll-behavior: smooth; }
-    body { font-family: var(--sans); background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6; min-height: 100vh; }
-    nav { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; height: 56px; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border-bottom: 0.5px solid var(--border); }
-    .nav-logo { font-family: var(--serif); font-size: 17px; font-weight: 500; color: var(--text); text-decoration: none; cursor: pointer; }
-    .nav-links { display: flex; gap: 4px; }
-    .nav-link { font-size: 13px; font-weight: 400; color: var(--text-secondary); padding: 6px 12px; border-radius: var(--radius); cursor: pointer; transition: background 0.15s, color 0.15s; background: none; border: none; font-family: var(--sans); }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a; --bg-secondary: #252523; --bg-tertiary: #2e2e2b;
+        --text: #ecebe6; --text-secondary: #b3b2ab; --text-tertiary: #85847e;
+        --border: rgba(255,255,255,0.08); --border-md: rgba(255,255,255,0.14); --border-strong: rgba(255,255,255,0.3);
+        --nav-bg: rgba(28,28,26,0.9);
+      }
+    }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+    main { flex: 1; }
+    button { font-family: inherit; }
+    :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+    /* NAV */
+    .topnav { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 24px; height: 58px; background: var(--nav-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 0.5px solid var(--border); }
+    .nav-logo { font-family: var(--serif); font-size: 18px; font-weight: 500; color: var(--text); text-decoration: none; }
+    .nav-links { display: flex; gap: 2px; }
+    .nav-link { font-size: 13px; color: var(--text-secondary); text-decoration: none; padding: 6px 12px; border-radius: var(--radius); transition: background .15s, color .15s; }
     .nav-link:hover { background: var(--bg-secondary); color: var(--text); }
     .nav-link.active { background: var(--bg-secondary); color: var(--text); font-weight: 500; }
-    .nav-right { display: flex; align-items: center; gap: 10px; }
-    .nav-sign-in { font-size: 13px; color: var(--text-secondary); background: none; border: 0.5px solid var(--border-md); border-radius: var(--radius); padding: 6px 14px; cursor: pointer; font-family: var(--sans); transition: background 0.15s; }
-    .nav-sign-in:hover { background: var(--bg-secondary); }
-    .nav-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--bg-secondary); border: 0.5px solid var(--border-md); align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: var(--text-secondary); cursor: pointer; display: none; }
+    .nav-right { display: flex; align-items: center; justify-content: flex-end; min-width: 92px; position: relative; }
+    .gsi-slot { min-height: 32px; display: flex; align-items: center; }
+    .avatar-btn { width: 32px; height: 32px; border-radius: 50%; border: 0.5px solid var(--border-md); background: var(--bg-secondary); color: var(--text-secondary); font-size: 12px; font-weight: 500; cursor: pointer; overflow: hidden; display: none; align-items: center; justify-content: center; padding: 0; }
+    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+    .account-menu { position: absolute; top: 42px; right: 0; width: 240px; background: var(--bg); border: 0.5px solid var(--border-md); border-radius: var(--radius-lg); box-shadow: 0 8px 30px rgba(0,0,0,0.12); padding: 6px; display: none; z-index: 200; }
+    .account-menu.open { display: block; }
+    .account-head { padding: 10px 12px 12px; border-bottom: 0.5px solid var(--border); margin-bottom: 6px; }
+    .account-name { font-size: 14px; font-weight: 500; }
+    .account-email { font-size: 12px; color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; }
+    .menu-item { display: block; width: 100%; text-align: left; background: none; border: none; color: var(--text); font-size: 13px; padding: 9px 12px; border-radius: 8px; cursor: pointer; text-decoration: none; }
+    .menu-item:hover { background: var(--bg-secondary); }
+    .menu-item.danger { color: #b3261e; }
+    @media (prefers-color-scheme: dark) { .menu-item.danger { color: #f2b8b5; } }
+
+    /* Mobile tab bar */
+    .tabbar { display: none; }
+    @media (max-width: 640px) {
+      :root { --tabbar-h: calc(62px + env(safe-area-inset-bottom)); }
+      .topnav { padding: 0 16px; }
+      .nav-links { display: none; }
+      .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; height: var(--tabbar-h); padding-bottom: env(safe-area-inset-bottom); background: var(--nav-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 0.5px solid var(--border); }
+      .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text-tertiary); text-decoration: none; font-size: 11px; }
+      .tab svg { width: 22px; height: 22px; }
+      .tab.active { color: var(--text); font-weight: 500; }
+    }
+
+    /* PAGES */
     .page { display: none; }
-    .page.active { display: block; animation: fadeIn 0.2s ease; }
+    .page.active { display: block; animation: fadeIn .2s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-    .hero { max-width: 580px; margin: 0 auto; padding: 72px 24px 52px; text-align: center; }
-    .hero-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 18px; }
-    .hero h1 { font-family: var(--serif); font-size: 40px; font-weight: 400; line-height: 1.2; margin-bottom: 16px; }
+    .container { max-width: 680px; margin: 0 auto; padding: 44px 20px 48px; }
+    .container.wide { max-width: 780px; }
+    .page-header { margin-bottom: 26px; }
+    .page-header h2 { font-family: var(--serif); font-size: 27px; font-weight: 400; margin-bottom: 6px; line-height: 1.25; }
+    .page-header p { font-size: 14px; color: var(--text-secondary); font-weight: 300; }
+
+    /* HOME */
+    .hero { max-width: 600px; margin: 0 auto; padding: 72px 20px 48px; text-align: center; }
+    .eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 18px; }
+    .hero h1 { font-family: var(--serif); font-size: 42px; font-weight: 400; line-height: 1.18; margin-bottom: 16px; }
     .hero h1 em { font-style: italic; }
-    .hero p { font-size: 16px; color: var(--text-secondary); line-height: 1.75; margin-bottom: 32px; font-weight: 300; }
+    .hero p { font-size: 16px; color: var(--text-secondary); line-height: 1.75; margin-bottom: 30px; font-weight: 300; }
     .hero-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    .btn { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; font-family: var(--sans); border-radius: var(--radius); padding: 10px 20px; cursor: pointer; border: none; transition: opacity 0.15s, transform 0.1s; }
-    .btn:active { transform: scale(0.98); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; font-weight: 500; border-radius: var(--radius); padding: 10px 20px; cursor: pointer; border: none; text-decoration: none; transition: opacity .15s, transform .1s, background .15s; }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .5; cursor: default; }
     .btn-dark { background: var(--text); color: var(--bg); }
-    .btn-dark:hover { opacity: 0.85; }
+    .btn-dark:hover:not(:disabled) { opacity: .86; }
     .btn-ghost { background: transparent; color: var(--text); border: 0.5px solid var(--border-md); }
     .btn-ghost:hover { background: var(--bg-secondary); }
-    .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 820px; margin: 0 auto 72px; padding: 0 24px; }
+    .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 820px; margin: 0 auto 40px; padding: 0 20px; }
     .feature { background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 22px; }
     .feature-mark { width: 28px; height: 28px; background: var(--bg-tertiary); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; margin-bottom: 14px; }
     .feature h3 { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
     .feature p { font-size: 13px; color: var(--text-secondary); line-height: 1.65; font-weight: 300; }
-    .gen-container { max-width: 660px; margin: 0 auto; padding: 44px 24px 60px; }
-    .page-header { margin-bottom: 28px; }
-    .page-header h2 { font-family: var(--serif); font-size: 26px; font-weight: 400; margin-bottom: 6px; }
-    .page-header p { font-size: 14px; color: var(--text-secondary); font-weight: 300; }
-    .quick-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 20px; }
-    .chip { font-size: 12px; font-weight: 400; padding: 5px 13px; border-radius: 99px; background: var(--bg-secondary); border: 0.5px solid var(--border); color: var(--text-secondary); cursor: pointer; font-family: var(--sans); transition: border-color 0.15s, color 0.15s; }
+    .verse-of-day { max-width: 780px; margin: 0 auto 40px; padding: 0 20px; }
+    .votd { border: 0.5px solid var(--border-md); border-radius: var(--radius-lg); padding: 26px 28px; text-align: center; }
+    .votd .eyebrow { margin-bottom: 12px; }
+    .votd-text { font-family: var(--serif); font-size: 18px; line-height: 1.75; margin-bottom: 10px; }
+    .votd-ref { font-size: 13px; color: var(--text-tertiary); }
+
+    /* PRAY */
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+    .chip { font-size: 12px; padding: 6px 13px; border-radius: 99px; background: var(--bg-secondary); border: 0.5px solid var(--border); color: var(--text-secondary); cursor: pointer; transition: border-color .15s, color .15s; }
     .chip:hover { border-color: var(--border-md); color: var(--text); }
-    .input-area { background: var(--bg-secondary); border: 0.5px solid var(--border-md); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 14px; transition: border-color 0.15s; }
-    .input-area:focus-within { border-color: rgba(0,0,0,0.28); }
-    #prayerTopic { width: 100%; background: none; border: none; outline: none; font-family: var(--sans); font-size: 14px; color: var(--text); resize: none; line-height: 1.6; font-weight: 300; }
+    .input-area { background: var(--bg-secondary); border: 0.5px solid var(--border-md); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 12px; transition: border-color .15s; }
+    .input-area:focus-within { border-color: var(--border-strong); }
+    #prayerTopic { width: 100%; background: none; border: none; outline: none; font-family: var(--sans); font-size: 15px; color: var(--text); resize: none; line-height: 1.6; font-weight: 300; }
     #prayerTopic::placeholder { color: var(--text-tertiary); }
-    .generate-row { display: flex; align-items: center; justify-content: space-between; }
+    .generate-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .char-count { font-size: 12px; color: var(--text-tertiary); }
-    .spinner { display: none; text-align: center; padding: 36px 0; font-size: 13px; color: var(--text-tertiary); letter-spacing: 0.03em; }
-    .spinner::after { content: ''; display: block; width: 20px; height: 20px; border: 1.5px solid var(--border-md); border-top-color: var(--text-secondary); border-radius: 50%; margin: 12px auto 0; animation: spin 0.8s linear infinite; }
+    .hint { font-size: 12px; color: var(--text-tertiary); margin-top: 8px; }
+    .spinner { display: none; text-align: center; padding: 40px 0 20px; font-size: 13px; color: var(--text-tertiary); letter-spacing: .03em; }
+    .spinner::after { content: ''; display: block; width: 20px; height: 20px; border: 1.5px solid var(--border-md); border-top-color: var(--text-secondary); border-radius: 50%; margin: 12px auto 0; animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .prayer-result { margin-top: 20px; background: var(--bg); border: 0.5px solid var(--border-md); border-radius: var(--radius-lg); overflow: hidden; }
-    .prayer-result-header { padding: 14px 20px; border-bottom: 0.5px solid var(--border); }
-    .prayer-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-tertiary); }
-    .prayer-text { font-family: var(--serif); font-size: 16px; line-height: 2; color: var(--text); padding: 24px 24px 20px; white-space: pre-wrap; }
-    .prayer-actions { display: flex; gap: 8px; padding: 14px 20px; border-top: 0.5px solid var(--border); }
-    .action-btn { font-size: 12px; font-weight: 400; color: var(--text-secondary); background: none; border: 0.5px solid var(--border); border-radius: var(--radius); padding: 6px 13px; cursor: pointer; font-family: var(--sans); transition: background 0.15s, color 0.15s; }
-    .action-btn:hover { background: var(--bg-secondary); color: var(--text); }
-    .cat-container { max-width: 760px; margin: 0 auto; padding: 44px 24px 60px; }
+    .prayer-card { margin-top: 22px; border: 0.5px solid var(--border-md); border-radius: var(--radius-lg); overflow: hidden; animation: fadeIn .3s ease; background: var(--bg); }
+    .card-label { padding: 13px 20px; border-bottom: 0.5px solid var(--border); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--text-tertiary); }
+    .prayer-text { font-family: var(--serif); font-size: 16.5px; line-height: 1.95; padding: 22px 24px 18px; white-space: pre-wrap; }
+    .verses { padding: 4px 24px 20px; }
+    .verses-title { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--text-tertiary); margin: 6px 0 12px; }
+    .verse { border-left: 2px solid var(--border-md); padding: 2px 0 2px 14px; margin-bottom: 14px; }
+    .verse-text { font-family: var(--serif); font-size: 15px; line-height: 1.75; color: var(--text-secondary); font-style: italic; }
+    .verse-ref { font-size: 12px; color: var(--text-tertiary); margin-top: 3px; }
+    .translation-note { font-size: 11px; color: var(--text-tertiary); }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-top: 0.5px solid var(--border); }
+    .action-btn { font-size: 12px; color: var(--text-secondary); background: none; border: 0.5px solid var(--border-md); border-radius: var(--radius); padding: 7px 13px; cursor: pointer; transition: background .15s, color .15s; display: inline-flex; align-items: center; gap: 6px; }
+    .action-btn:hover:not(:disabled) { background: var(--bg-secondary); color: var(--text); }
+    .action-btn:disabled { opacity: .6; cursor: default; }
+    .action-btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .action-btn.primary:hover:not(:disabled) { opacity: .86; background: var(--text); color: var(--bg); }
+
+    /* CATEGORIES */
     .cat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    .cat-card { background: var(--bg-secondary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 20px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .cat-card { background: var(--bg-secondary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 20px; cursor: pointer; text-align: left; color: var(--text); transition: border-color .15s, background .15s; }
     .cat-card:hover { border-color: var(--border-md); background: var(--bg-tertiary); }
     .cat-symbol { font-family: var(--serif); font-size: 22px; color: var(--text-tertiary); margin-bottom: 10px; line-height: 1; }
     .cat-name { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
     .cat-sub { font-size: 12px; color: var(--text-secondary); font-weight: 300; }
-    .saved-container { max-width: 660px; margin: 0 auto; padding: 44px 24px 60px; }
-    .sign-in-gate { background: var(--bg-secondary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 44px 32px; text-align: center; }
-    .sign-in-gate h3 { font-family: var(--serif); font-size: 20px; font-weight: 400; margin-bottom: 8px; }
-    .sign-in-gate p { font-size: 14px; color: var(--text-secondary); font-weight: 300; margin-bottom: 22px; }
-    .google-btn { display: inline-flex; align-items: center; gap: 10px; background: var(--bg); border: 0.5px solid var(--border-md); border-radius: var(--radius); padding: 10px 20px; font-size: 14px; font-family: var(--sans); color: var(--text); cursor: pointer; transition: background 0.15s; }
-    .google-btn:hover { background: var(--bg-tertiary); }
+
+    /* SAVED */
+    .gate { background: var(--bg-secondary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 42px 28px; text-align: center; }
+    .gate h3 { font-family: var(--serif); font-size: 21px; font-weight: 400; margin-bottom: 8px; }
+    .gate p { font-size: 14px; color: var(--text-secondary); font-weight: 300; margin: 0 auto 22px; max-width: 360px; }
+    .gate .gsi-slot { justify-content: center; }
     .saved-list { display: flex; flex-direction: column; gap: 10px; }
-    .saved-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 20px 22px; transition: border-color 0.15s; }
-    .saved-card:hover { border-color: var(--border-md); }
-    .saved-card-meta { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-    .saved-card-topic { font-size: 14px; font-weight: 500; }
-    .saved-card-date { font-size: 11px; color: var(--text-tertiary); }
-    .saved-card-snippet { font-family: var(--serif); font-size: 14px; color: var(--text-secondary); line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .saved-card-tag { display: inline-block; margin-top: 10px; font-size: 11px; padding: 3px 10px; border-radius: 99px; background: var(--bg-secondary); color: var(--text-tertiary); border: 0.5px solid var(--border); }
-    .empty-state { text-align: center; padding: 52px 0; color: var(--text-tertiary); font-size: 14px; }
-    .empty-state p { margin-top: 8px; font-size: 13px; font-weight: 300; }
-    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--text); color: var(--bg); font-size: 13px; padding: 10px 20px; border-radius: var(--radius); transition: transform 0.25s ease; z-index: 999; white-space: nowrap; pointer-events: none; }
-    .toast.show { transform: translateX(-50%) translateY(0); }
-    @media (max-width: 600px) {
-      .hero h1 { font-size: 30px; }
+    .saved-card { border: 0.5px solid var(--border-md); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg); }
+    .saved-head { width: 100%; text-align: left; background: none; border: none; color: var(--text); padding: 18px 20px; cursor: pointer; display: block; }
+    .saved-head:hover { background: var(--bg-secondary); }
+    .saved-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+    .saved-topic { font-size: 14px; font-weight: 500; }
+    .saved-date { font-size: 11px; color: var(--text-tertiary); white-space: nowrap; }
+    .saved-snippet { font-family: var(--serif); font-size: 14px; color: var(--text-secondary); line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .saved-body { display: none; border-top: 0.5px solid var(--border); }
+    .saved-card.open .saved-body { display: block; }
+    .saved-card.open .saved-snippet { display: none; }
+    .empty-state { text-align: center; padding: 48px 0; color: var(--text-tertiary); font-size: 14px; }
+    .empty-state .mark { font-family: var(--serif); font-size: 28px; display: block; margin-bottom: 8px; }
+
+    /* ADS */
+    .ad-slot { display: none; margin: 28px auto 0; max-width: 728px; }
+    .ad-slot.live { display: block; }
+    .ad-slot.preview { display: flex; align-items: center; justify-content: center; min-height: 100px; border: 1px dashed var(--border-strong); border-radius: var(--radius); color: var(--text-tertiary); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+    .ad-label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-tertiary); text-align: center; margin-bottom: 4px; }
+    .home-ad { padding: 0 20px; margin-bottom: 40px; }
+
+    /* FOOTER */
+    footer { border-top: 0.5px solid var(--border); padding: 22px 20px calc(22px + var(--tabbar-h)); text-align: center; font-size: 12px; color: var(--text-tertiary); }
+    footer a { color: var(--text-secondary); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    footer .sep { margin: 0 8px; }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: calc(24px + var(--tabbar-h)); left: 50%; transform: translateX(-50%) translateY(16px); opacity: 0; visibility: hidden; background: var(--text); color: var(--bg); font-size: 13px; padding: 10px 18px; border-radius: var(--radius); transition: transform .25s ease, opacity .25s ease, visibility .25s; z-index: 999; max-width: calc(100% - 32px); text-align: center; pointer-events: none; }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; }
+
+    @media (max-width: 640px) {
+      .hero { padding: 48px 20px 36px; }
+      .hero h1 { font-size: 32px; }
       .features { grid-template-columns: 1fr; }
       .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      nav { padding: 0 16px; }
-      .nav-links { gap: 0; }
-      .nav-link { padding: 6px 8px; font-size: 12px; }
+      .container { padding: 30px 16px 36px; }
+      .prayer-text { padding: 20px 18px 16px; font-size: 16px; }
+      .verses { padding: 4px 18px 18px; }
+      .card-actions { padding: 12px 14px; }
+      .votd { padding: 22px 18px; }
     }
   </style>
 </head>
 <body>
 
-<nav>
-  <span class="nav-logo" onclick="showPage('home')">Almighty</span>
-  <div class="nav-links">
-    <button class="nav-link active" data-page="home">Home</button>
-    <button class="nav-link" data-page="gen">Pray</button>
-    <button class="nav-link" data-page="cat">Categories</button>
-    <button class="nav-link" data-page="saved">Saved</button>
-  </div>
+<header class="topnav">
+  <a class="nav-logo" href="#home">Almighty</a>
+  <nav class="nav-links" aria-label="Main">
+    <a class="nav-link" data-page="home" href="#home">Home</a>
+    <a class="nav-link" data-page="pray" href="#pray">Pray</a>
+    <a class="nav-link" data-page="categories" href="#categories">Categories</a>
+    <a class="nav-link" data-page="saved" href="#saved">Saved</a>
+  </nav>
   <div class="nav-right">
-    <button class="nav-sign-in" id="navSignIn" onclick="signIn()">Sign in</button>
-    <div class="nav-avatar" id="navAvatar"></div>
+    <div class="gsi-slot" id="navSignIn"></div>
+    <button class="avatar-btn" id="avatarBtn" aria-haspopup="true" aria-expanded="false" aria-label="Account"></button>
+    <div class="account-menu" id="accountMenu" role="menu">
+      <div class="account-head">
+        <div class="account-name" id="accountName"></div>
+        <div class="account-email" id="accountEmail"></div>
+      </div>
+      <a class="menu-item" href="#saved" role="menuitem">Saved prayers</a>
+      <button class="menu-item" id="signOutBtn" role="menuitem">Sign out</button>
+      <button class="menu-item danger" id="deleteAccountBtn" role="menuitem">Delete account and data</button>
+    </div>
   </div>
-</nav>
+</header>
 
-<div class="page active" id="page-home">
-  <div class="hero">
-    <p class="hero-eyebrow">Christian prayer generation</p>
-    <h1>A prayer for <em>every</em> moment</h1>
-    <p>Tell us what's on your heart. Almighty crafts a personal prayer — grounded in faith, written just for you.</p>
-    <div class="hero-actions">
-      <button class="btn btn-dark" id="heroGenBtn">Generate a prayer →</button>
-      <button class="btn btn-ghost" id="heroCatBtn">Browse by topic</button>
-    </div>
-  </div>
-  <div class="features">
-    <div class="feature"><div class="feature-mark">✦</div><h3>Personal & specific</h3><p>Describe your exact situation and receive a prayer written for this moment — not a generic template.</p></div>
-    <div class="feature"><div class="feature-mark">◇</div><h3>Rooted in faith</h3><p>Every prayer is warm, honest, and grounded in the heart of Christian belief — no archaic language.</p></div>
-    <div class="feature"><div class="feature-mark">○</div><h3>Save & return</h3><p>Sign in with Google to save prayers that move you and revisit them whenever you need them.</p></div>
-  </div>
-</div>
-
-<div class="page" id="page-gen">
-  <div class="gen-container">
-    <div class="page-header"><h2>What's on your heart?</h2><p>Describe your intention, situation, or need — and we'll write a prayer for you.</p></div>
-    <div class="quick-chips">
-      <button class="chip" onclick="setTopic('Healing for a loved one who is sick')">Healing for a loved one</button>
-      <button class="chip" onclick="setTopic('Gratitude and thankfulness for God\'s blessings')">Gratitude</button>
-      <button class="chip" onclick="setTopic('Guidance and wisdom in making an important decision')">Guidance</button>
-      <button class="chip" onclick="setTopic('Strength and peace in a difficult season')">Strength</button>
-      <button class="chip" onclick="setTopic('Peace and rest for an anxious heart')">Peace</button>
-      <button class="chip" onclick="setTopic('Forgiveness — help me forgive and feel forgiven')">Forgiveness</button>
-      <button class="chip" onclick="setTopic('A morning prayer to start the day with God')">Morning prayer</button>
-    </div>
-    <div class="input-area">
-      <textarea id="prayerTopic" rows="4" placeholder="e.g. I'm anxious about a big decision at work and need God's peace and clarity..." maxlength="300"></textarea>
-    </div>
-    <div class="generate-row">
-      <span class="char-count" id="charCount">0 / 300</span>
-      <button class="btn btn-dark" id="generateBtn">Generate prayer →</button>
-    </div>
-    <div class="spinner" id="spinner">Writing your prayer</div>
-    <div class="prayer-result" id="prayerResult" style="display:none;">
-      <div class="prayer-result-header"><span class="prayer-label">Your prayer</span></div>
-      <p class="prayer-text" id="prayerText"></p>
-      <div class="prayer-actions">
-        <button class="action-btn" id="copyBtn">Copy</button>
-        <button class="action-btn" id="saveBtn">Save prayer</button>
-        <button class="action-btn" id="regenerateBtn">Generate another</button>
+<main>
+  <!-- HOME -->
+  <section class="page" id="page-home">
+    <div class="hero">
+      <p class="eyebrow">Christian prayer, with Scripture</p>
+      <h1>A prayer for <em>every</em> moment</h1>
+      <p>Tell us what's on your heart. Almighty writes a personal prayer for you, with Bible verses to pray alongside it.</p>
+      <div class="hero-actions">
+        <a class="btn btn-dark" href="#pray">Write my prayer →</a>
+        <a class="btn btn-ghost" href="#categories">Browse by topic</a>
       </div>
     </div>
-  </div>
-</div>
-
-<div class="page" id="page-cat">
-  <div class="cat-container">
-    <div class="page-header"><h2>Browse by category</h2><p>Choose a theme and we'll take you straight to the prayer generator.</p></div>
-    <div class="cat-grid">
-      <div class="cat-card" onclick="setTopic('Healing and health — for physical, emotional, or spiritual healing')"><div class="cat-symbol">◎</div><div class="cat-name">Healing</div><div class="cat-sub">Body, mind & spirit</div></div>
-      <div class="cat-card" onclick="setTopic('Gratitude and praise to God for his goodness')"><div class="cat-symbol">✦</div><div class="cat-name">Gratitude</div><div class="cat-sub">Counting your blessings</div></div>
-      <div class="cat-card" onclick="setTopic('Guidance and wisdom — help me make the right decision')"><div class="cat-symbol">◇</div><div class="cat-name">Guidance</div><div class="cat-sub">Seeking God's direction</div></div>
-      <div class="cat-card" onclick="setTopic('Grief and loss — help me through mourning and sorrow')"><div class="cat-symbol">○</div><div class="cat-name">Grief & loss</div><div class="cat-sub">In sorrow and mourning</div></div>
-      <div class="cat-card" onclick="setTopic('Strength and perseverance to keep going through hard times')"><div class="cat-symbol">□</div><div class="cat-name">Strength</div><div class="cat-sub">When the road is hard</div></div>
-      <div class="cat-card" onclick="setTopic('Anxiety and worry — help me find peace and calm in God')"><div class="cat-symbol">△</div><div class="cat-name">Anxiety</div><div class="cat-sub">Finding peace and calm</div></div>
-      <div class="cat-card" onclick="setTopic('Forgiveness — forgiving someone who hurt me, or feeling forgiven by God')"><div class="cat-symbol">☽</div><div class="cat-name">Forgiveness</div><div class="cat-sub">Grace and reconciliation</div></div>
-      <div class="cat-card" onclick="setTopic('Praying for my family and loved ones')"><div class="cat-symbol">⊕</div><div class="cat-name">Family</div><div class="cat-sub">Praying for loved ones</div></div>
-      <div class="cat-card" onclick="setTopic('A morning prayer of dedication — starting the day with God')"><div class="cat-symbol">☀</div><div class="cat-name">Morning prayer</div><div class="cat-sub">Starting the day with God</div></div>
-      <div class="cat-card" onclick="setTopic('An evening prayer of rest and reflection before sleep')"><div class="cat-symbol">☾</div><div class="cat-name">Evening prayer</div><div class="cat-sub">Rest and reflection</div></div>
-      <div class="cat-card" onclick="setTopic('Prayer for protection — God\'s hand of safety over me and my family')"><div class="cat-symbol">◻</div><div class="cat-name">Protection</div><div class="cat-sub">God's hand of safety</div></div>
-      <div class="cat-card" onclick="setTopic('Prayer for faith and trust — help me believe and not doubt')"><div class="cat-symbol">✧</div><div class="cat-name">Faith</div><div class="cat-sub">Belief in the unseen</div></div>
+    <div class="features">
+      <div class="feature"><div class="feature-mark">✦</div><h3>Personal & specific</h3><p>Describe your situation in your own words and receive a prayer written for this moment.</p></div>
+      <div class="feature"><div class="feature-mark">◇</div><h3>Grounded in Scripture</h3><p>Each prayer comes with Bible verses chosen for what you're carrying, to read and reflect on.</p></div>
+      <div class="feature"><div class="feature-mark">○</div><h3>Saved on every device</h3><p>Sign in with Google to keep the prayers that move you and return to them anywhere.</p></div>
     </div>
-  </div>
-</div>
+    <div class="verse-of-day">
+      <div class="votd">
+        <p class="eyebrow">Verse for today</p>
+        <p class="votd-text" id="votdText"></p>
+        <p class="votd-ref" id="votdRef"></p>
+      </div>
+    </div>
+    <div class="home-ad"><div class="ad-slot" data-ad></div></div>
+  </section>
 
-<div class="page" id="page-saved">
-  <div class="saved-container"><div id="savedContent"></div></div>
-</div>
+  <!-- PRAY -->
+  <section class="page" id="page-pray">
+    <div class="container">
+      <div class="page-header">
+        <h2>What's on your heart?</h2>
+        <p>Describe your intention, situation, or need, and we'll write a prayer with verses for you.</p>
+      </div>
+      <div class="quick-chips">
+        <button class="chip" data-topic="Healing for a loved one who is sick">Healing for a loved one</button>
+        <button class="chip" data-topic="Gratitude and thankfulness for God's blessings">Gratitude</button>
+        <button class="chip" data-topic="Guidance and wisdom in making an important decision">Guidance</button>
+        <button class="chip" data-topic="Strength and peace in a difficult season">Strength</button>
+        <button class="chip" data-topic="Peace and rest for an anxious heart">Peace</button>
+        <button class="chip" data-topic="Forgiveness, to forgive others and to feel forgiven">Forgiveness</button>
+        <button class="chip" data-topic="A morning prayer to start the day with God">Morning prayer</button>
+      </div>
+      <div class="input-area">
+        <label for="prayerTopic" class="sr-only" style="position:absolute;left:-9999px">Your prayer intention</label>
+        <textarea id="prayerTopic" rows="4" maxlength="300" placeholder="e.g. I'm anxious about a big decision at work and need God's peace and clarity..."></textarea>
+      </div>
+      <div class="generate-row">
+        <span class="char-count" id="charCount">0 / 300</span>
+        <button class="btn btn-dark" id="generateBtn">Write my prayer →</button>
+      </div>
+      <p class="hint">Tip: press ⌘/Ctrl + Enter to generate.</p>
 
-<div class="toast" id="toast"></div>
+      <div class="spinner" id="spinner">Writing your prayer</div>
+      <div id="prayerResult"></div>
+      <div class="ad-slot" data-ad></div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="page" id="page-categories">
+    <div class="container wide">
+      <div class="page-header">
+        <h2>Browse by topic</h2>
+        <p>Choose a theme and we'll take you straight to writing your prayer.</p>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
+      <div class="ad-slot" data-ad></div>
+    </div>
+  </section>
+
+  <!-- SAVED -->
+  <section class="page" id="page-saved">
+    <div class="container">
+      <div id="savedContent"></div>
+      <div class="ad-slot" data-ad></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© <span id="year"></span> Almighty</span><span class="sep">·</span>
+  <a href="/privacy">Privacy</a><span class="sep">·</span>
+  <span>Scripture: World English Bible (public domain)</span>
+</footer>
+
+<nav class="tabbar" aria-label="Main">
+  <a class="tab" data-page="home" href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a class="tab" data-page="pray" href="#pray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 8h10"/></svg>Pray</a>
+  <a class="tab" data-page="categories" href="#categories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Topics</a>
+  <a class="tab" data-page="saved" href="#saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>Saved</a>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const GOOGLE_CLIENT_ID = '979310332442-0t0lk766on6n5r4qqdmsci9riuqjo04v.apps.googleusercontent.com';
-let currentUser = null;
-let savedPrayers = [];
+'use strict';
 
-document.addEventListener('DOMContentLoaded', () => {
-  initGoogleAuth();
-  document.querySelectorAll('.nav-link').forEach(link => {
-    link.addEventListener('click', () => showPage(link.dataset.page));
-  });
-  document.getElementById('heroGenBtn').addEventListener('click', () => showPage('gen'));
-  document.getElementById('heroCatBtn').addEventListener('click', () => showPage('cat'));
-  const ta = document.getElementById('prayerTopic');
-  ta.addEventListener('input', () => {
-    document.getElementById('charCount').textContent = ta.value.length + ' / 300';
-  });
-  document.getElementById('generateBtn').addEventListener('click', generatePrayer);
-  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) generatePrayer(); });
-  document.getElementById('copyBtn').addEventListener('click', () => {
-    navigator.clipboard.writeText(document.getElementById('prayerText').textContent).then(() => showToast('Copied to clipboard'));
-  });
-  document.getElementById('saveBtn').addEventListener('click', () => {
-    savePrayer(document.getElementById('prayerText').textContent, document.getElementById('prayerTopic').value.trim());
-  });
-  document.getElementById('regenerateBtn').addEventListener('click', generatePrayer);
-});
+// ─── DATA ────────────────────────────────────────────────
+const CATEGORIES = [
+  ['◎', 'Healing', 'Body, mind & spirit', 'Healing and health, for physical, emotional, or spiritual healing'],
+  ['✦', 'Gratitude', 'Counting your blessings', 'Gratitude and praise to God for his goodness'],
+  ['◇', 'Guidance', "Seeking God's direction", 'Guidance and wisdom to make the right decision'],
+  ['○', 'Grief & loss', 'In sorrow and mourning', 'Grief and loss, comfort through mourning and sorrow'],
+  ['□', 'Strength', 'When the road is hard', 'Strength and perseverance to keep going through hard times'],
+  ['△', 'Anxiety', 'Finding peace and calm', 'Anxiety and worry, finding peace and calm in God'],
+  ['☽', 'Forgiveness', 'Grace and reconciliation', 'Forgiveness, forgiving someone who hurt me or feeling forgiven by God'],
+  ['⊕', 'Family', 'Praying for loved ones', 'Praying for my family and loved ones'],
+  ['☀', 'Morning prayer', 'Starting the day with God', 'A morning prayer of dedication, starting the day with God'],
+  ['☾', 'Evening prayer', 'Rest and reflection', 'An evening prayer of rest and reflection before sleep'],
+  ['◻', 'Protection', "God's hand of safety", "Protection, God's hand of safety over me and my family"],
+  ['✧', 'Faith', 'Belief in the unseen', 'Faith and trust, help me believe and not doubt'],
+  ['▱', 'Work & career', 'Purpose in daily work', 'My work and career, purpose, diligence and favour in my job'],
+  ['◈', 'Provision', 'Trusting God for needs', "Provision and finances, trusting God to meet our needs"],
+  ['↗', 'New beginnings', 'Change and fresh starts', 'A new beginning, courage and trust as I face change'],
+];
 
-function showPage(id) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-  document.getElementById('page-' + id).classList.add('active');
-  const link = document.querySelector('.nav-link[data-page="' + id + '"]');
-  if (link) link.classList.add('active');
+const VERSES_OF_DAY = [
+  ['The LORD is my shepherd: I shall lack nothing.', 'Psalm 23:1'],
+  ['Be still, and know that I am God.', 'Psalm 46:10'],
+  ['Come to me, all you who labor and are heavily burdened, and I will give you rest.', 'Matthew 11:28'],
+  ['Trust in the LORD with all your heart, and don’t lean on your own understanding.', 'Proverbs 3:5'],
+  ['I can do all things through Christ, who strengthens me.', 'Philippians 4:13'],
+  ['This is the day that the LORD has made. We will rejoice and be glad in it!', 'Psalm 118:24'],
+  ['Your word is a lamp to my feet, and a light for my path.', 'Psalm 119:105'],
+  ['The LORD is near to those who have a broken heart, and saves those who have a crushed spirit.', 'Psalm 34:18'],
+  ['Don’t you be afraid, for I am with you.', 'Isaiah 41:10'],
+  ['Rejoice always. Pray without ceasing. In everything give thanks.', '1 Thessalonians 5:16-18'],
+  ['Peace I leave with you. My peace I give to you.', 'John 14:27'],
+  ['The LORD’s loving kindnesses never cease, because his compassion doesn’t fail. They are new every morning.', 'Lamentations 3:22-23'],
+  ['Cast your burden on the LORD and he will sustain you.', 'Psalm 55:22'],
+  ['For God didn’t give us a spirit of fear, but of power, love, and self-control.', '2 Timothy 1:7'],
+];
+
+// ─── STATE ───────────────────────────────────────────────
+const state = {
+  config: { googleClientId: '', adsenseClient: '', adsenseSlot: '' },
+  user: null,
+  saved: null,           // array once loaded
+  current: null,         // { topic, prayer, verses, savedId }
+  googleReady: false,
+  googleInitialised: false,
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// ─── API ─────────────────────────────────────────────────
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    credentials: 'same-origin',
+    headers: options.body ? { 'Content-Type': 'application/json' } : {},
+    ...options,
+    body: options.body ? JSON.stringify(options.body) : undefined,
+  });
+  let data = {};
+  try { data = await res.json(); } catch {}
+  if (!res.ok) {
+    const e = new Error(data.error || 'Something went wrong. Please try again.');
+    e.status = res.status;
+    throw e;
+  }
+  return data;
+}
+
+// ─── ROUTING ─────────────────────────────────────────────
+const PAGES = ['home', 'pray', 'categories', 'saved'];
+function route() {
+  const page = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
+  document.querySelectorAll('[data-page]').forEach(l => {
+    const on = l.dataset.page === page;
+    l.classList.toggle('active', on);
+    if (on) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
+  });
   window.scrollTo(0, 0);
-  if (id === 'saved') renderSaved();
+  closeMenu();
+  if (page === 'saved') renderSaved(true);
+  if (page === 'pray' && matchMedia('(min-width: 641px)').matches) $('prayerTopic').focus({ preventScroll: true });
 }
 
-function setTopic(text) {
-  document.getElementById('prayerTopic').value = text;
-  document.getElementById('charCount').textContent = text.length + ' / 300';
-  showPage('gen');
-  document.getElementById('prayerTopic').focus();
+function goPray(topic) {
+  $('prayerTopic').value = topic;
+  updateCount();
+  if (location.hash !== '#pray') location.hash = 'pray'; else route();
 }
+
+// ─── PRAYER ──────────────────────────────────────────────
+function updateCount() { $('charCount').textContent = $('prayerTopic').value.length + ' / 300'; }
 
 async function generatePrayer() {
-  const topic = document.getElementById('prayerTopic').value.trim();
-  if (!topic) { document.getElementById('prayerTopic').focus(); return; }
-  document.getElementById('spinner').style.display = 'block';
-  document.getElementById('prayerResult').style.display = 'none';
-  document.getElementById('generateBtn').disabled = true;
+  const topic = $('prayerTopic').value.trim();
+  if (!topic) { $('prayerTopic').focus(); showToast('Tell us what you would like to pray about.'); return; }
+  $('spinner').style.display = 'block';
+  $('prayerResult').innerHTML = '';
+  $('generateBtn').disabled = true;
   try {
-    const res = await fetch('/api/prayer', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic })
-    });
-    const data = await res.json();
-    if (!res.ok || data.error) throw new Error(data.error || 'Request failed');
-    const text = data.prayer;
-    document.getElementById('spinner').style.display = 'none';
-    document.getElementById('prayerText').textContent = text;
-    document.getElementById('prayerResult').style.display = 'block';
-    document.getElementById('prayerResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  } catch (err) {
-    document.getElementById('spinner').style.display = 'none';
-    showToast('Something went wrong. Please try again.');
-    console.error(err);
+    const data = await api('/api/prayer', { method: 'POST', body: { topic } });
+    state.current = { topic, prayer: data.prayer, verses: data.verses || [], savedId: null };
+    renderCurrent();
+    $('prayerResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {
+    showToast(e.message);
   } finally {
-    document.getElementById('generateBtn').disabled = false;
+    $('spinner').style.display = 'none';
+    $('generateBtn').disabled = false;
   }
 }
 
-function savePrayer(text, topic) {
-  if (!currentUser) { showToast('Sign in to save prayers'); return; }
-  if (!text) return;
-  savedPrayers.unshift({ id: Date.now(), text, topic, date: new Date().toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' }), userId: currentUser.sub });
-  localStorage.setItem('almighty_saved_' + currentUser.sub, JSON.stringify(savedPrayers));
-  showToast('Prayer saved');
+function versesHtml(verses) {
+  if (!verses || !verses.length) return '';
+  return `<div class="verses">
+      <p class="verses-title">Scripture to pray with</p>
+      ${verses.map(v => `<div class="verse"><p class="verse-text">“${esc(v.text)}”</p><p class="verse-ref">${esc(v.ref)}</p></div>`).join('')}
+      <p class="translation-note">World English Bible</p>
+    </div>`;
 }
 
-function renderSaved() {
-  const container = document.getElementById('savedContent');
-  if (!currentUser) {
-    container.innerHTML = '<div class="sign-in-gate"><h3>Your saved prayers</h3><p>Sign in with Google to save prayers and revisit them anytime.</p><button class="google-btn" onclick="signIn()"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>Sign in with Google</button></div>';
+function renderCurrent() {
+  const c = state.current;
+  if (!c) return;
+  const saveLabel = c.savedId ? 'Saved ✓' : (state.user ? 'Save prayer' : 'Sign in to save');
+  $('prayerResult').innerHTML = `
+    <article class="prayer-card">
+      <div class="card-label">Your prayer</div>
+      <p class="prayer-text">${esc(c.prayer)}</p>
+      ${versesHtml(c.verses)}
+      <div class="card-actions">
+        <button class="action-btn primary" id="saveBtn" ${c.savedId ? 'disabled' : ''}>${saveLabel}</button>
+        <button class="action-btn" id="copyBtn">Copy</button>
+        <button class="action-btn" id="shareBtn">Share</button>
+        <button class="action-btn" id="againBtn">Write another</button>
+      </div>
+    </article>`;
+  $('saveBtn').onclick = saveCurrent;
+  $('copyBtn').onclick = () => copyText(prayerAsText(c));
+  $('shareBtn').onclick = () => sharePrayer(c);
+  $('againBtn').onclick = generatePrayer;
+}
+
+function prayerAsText(p) {
+  const verses = (p.verses || []).map(v => `“${v.text}” (${v.ref})`).join('\n\n');
+  return `${p.prayer || p.text}${verses ? '\n\n' + verses : ''}`;
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); showToast('Copied'); }
+  catch { showToast('Copy failed. Please select the text and copy it.'); }
+}
+
+async function sharePrayer(p) {
+  const text = prayerAsText(p) + '\n\nWritten with Almighty: ' + location.origin;
+  if (navigator.share) {
+    try { await navigator.share({ title: 'A prayer from Almighty', text }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  copyText(text);
+}
+
+async function saveCurrent() {
+  const c = state.current;
+  if (!c || c.savedId) return;
+  if (!state.user) {
+    showToast('Sign in with Google (top right) to save prayers.');
+    $('navSignIn').scrollIntoView({ block: 'nearest' });
     return;
   }
-  if (savedPrayers.length === 0) {
-    container.innerHTML = '<div class="page-header"><h2>Saved prayers</h2><p>Prayers you\'ve saved will appear here.</p></div><div class="empty-state"><span style="font-size:28px;font-family:var(--serif)">✦</span><p>No saved prayers yet — generate one and save it.</p></div>';
+  $('saveBtn').disabled = true;
+  try {
+    const { prayer } = await api('/api/prayers', {
+      method: 'POST', body: { topic: c.topic, text: c.prayer, verseIds: c.verses.map(v => v.id) },
+    });
+    c.savedId = prayer.id;
+    if (state.saved) state.saved.unshift(prayer);
+    renderCurrent();
+    showToast('Prayer saved');
+  } catch (e) {
+    $('saveBtn').disabled = false;
+    if (e.status === 401) setUser(null);
+    showToast(e.message);
+  }
+}
+
+// ─── SAVED ───────────────────────────────────────────────
+async function renderSaved(refresh) {
+  const box = $('savedContent');
+  if (!state.user) {
+    box.innerHTML = `
+      <div class="page-header"><h2>Saved prayers</h2></div>
+      <div class="gate">
+        <h3>Keep the prayers that move you</h3>
+        <p>Sign in with Google to save prayers and their verses, and find them on any device.</p>
+        <div class="gsi-slot" id="gateSignIn"></div>
+      </div>`;
+    renderGoogleButton($('gateSignIn'), 'large');
     return;
   }
-  container.innerHTML = '<div class="page-header"><h2>Saved prayers</h2><p>' + savedPrayers.length + ' prayer' + (savedPrayers.length !== 1 ? 's' : '') + ' saved</p></div><div class="saved-list" id="savedList"></div>';
-  const list = document.getElementById('savedList');
-  savedPrayers.forEach(p => {
-    const card = document.createElement('div');
-    card.className = 'saved-card';
-    card.innerHTML = '<div class="saved-card-meta"><span class="saved-card-topic">' + esc(p.topic) + '</span><span class="saved-card-date">' + p.date + '</span></div><div class="saved-card-snippet">' + esc(p.text) + '</div><div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px"><span class="saved-card-tag">Saved</span><button class="action-btn" onclick="deletePrayer(' + p.id + ',this)" style="font-size:11px">Remove</button></div>';
-    list.appendChild(card);
+  if (refresh || !state.saved) {
+    if (!state.saved) box.innerHTML = `<div class="page-header"><h2>Saved prayers</h2></div><div class="spinner" style="display:block">Loading</div>`;
+    try {
+      state.saved = (await api('/api/prayers')).prayers;
+    } catch (e) {
+      if (e.status === 401) { setUser(null); return; }
+      box.innerHTML = `<div class="page-header"><h2>Saved prayers</h2></div><div class="empty-state">${esc(e.message)}</div>`;
+      return;
+    }
+  }
+  const list = state.saved;
+  if (!list.length) {
+    box.innerHTML = `
+      <div class="page-header"><h2>Saved prayers</h2><p>Prayers you save will appear here, on every device.</p></div>
+      <div class="empty-state"><span class="mark">✦</span>No saved prayers yet. <a href="#pray" style="color:var(--text)">Write one</a> and tap Save.</div>`;
+    return;
+  }
+  box.innerHTML = `
+    <div class="page-header"><h2>Saved prayers</h2><p>${list.length} prayer${list.length === 1 ? '' : 's'} saved</p></div>
+    <div class="saved-list">${list.map(p => `
+      <article class="saved-card" data-id="${esc(p.id)}">
+        <button class="saved-head" aria-expanded="false">
+          <div class="saved-meta"><span class="saved-topic">${esc(p.topic)}</span><span class="saved-date">${formatDate(p.createdAt)}</span></div>
+          <div class="saved-snippet">${esc(p.text)}</div>
+        </button>
+        <div class="saved-body">
+          <p class="prayer-text">${esc(p.text)}</p>
+          ${versesHtml(p.verses)}
+          <div class="card-actions">
+            <button class="action-btn" data-act="copy">Copy</button>
+            <button class="action-btn" data-act="share">Share</button>
+            <button class="action-btn" data-act="delete">Remove</button>
+          </div>
+        </div>
+      </article>`).join('')}
+    </div>`;
+}
+
+function formatDate(ms) {
+  return new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+async function onSavedClick(e) {
+  const card = e.target.closest('.saved-card');
+  if (!card) return;
+  const p = (state.saved || []).find(x => x.id === card.dataset.id);
+  if (!p) return;
+  if (e.target.closest('.saved-head')) {
+    const open = card.classList.toggle('open');
+    card.querySelector('.saved-head').setAttribute('aria-expanded', open);
+    return;
+  }
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  if (act === 'copy') copyText(prayerAsText(p));
+  if (act === 'share') sharePrayer(p);
+  if (act === 'delete') {
+    if (!confirm('Remove this prayer from your saved prayers?')) return;
+    try {
+      await api('/api/prayers/' + p.id, { method: 'DELETE' });
+      state.saved = state.saved.filter(x => x.id !== p.id);
+      if (state.current && state.current.savedId === p.id) state.current.savedId = null;
+      renderSaved(false);
+      showToast('Removed');
+    } catch (err) { showToast(err.message); }
+  }
+}
+
+// ─── GOOGLE SIGN-IN ──────────────────────────────────────
+function onGoogleLoaded() { state.googleReady = true; initGoogle(); }
+function watchGoogleScript() {
+  if (window.google?.accounts?.id) { onGoogleLoaded(); return; }
+  $('gsiScript').addEventListener('load', onGoogleLoaded, { once: true });
+}
+
+function initGoogle() {
+  if (!state.googleReady || !state.config.googleClientId || state.googleInitialised) return;
+  google.accounts.id.initialize({
+    client_id: state.config.googleClientId,
+    callback: onGoogleCredential,
+    auto_select: false,
+    cancel_on_tap_outside: true,
+    use_fedcm_for_prompt: true,
+  });
+  state.googleInitialised = true;
+  refreshSignInButtons();
+}
+
+function renderGoogleButton(el, size) {
+  if (!el || !state.googleInitialised || state.user) return;
+  el.innerHTML = '';
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  google.accounts.id.renderButton(el, {
+    type: 'standard', theme: dark ? 'filled_black' : 'outline', size: size || 'medium',
+    text: size === 'large' ? 'continue_with' : 'signin', shape: 'pill', logo_alignment: 'left',
   });
 }
 
-function deletePrayer(id, btn) {
-  savedPrayers = savedPrayers.filter(p => p.id !== id);
-  if (currentUser) localStorage.setItem('almighty_saved_' + currentUser.sub, JSON.stringify(savedPrayers));
-  btn.closest('.saved-card').remove();
-  if (savedPrayers.length === 0) renderSaved();
+function refreshSignInButtons() {
+  renderGoogleButton($('navSignIn'), 'medium');
+  if ($('gateSignIn')) renderGoogleButton($('gateSignIn'), 'large');
 }
 
-function initGoogleAuth() {
-  const tryInit = () => {
-    if (window.google && window.google.accounts) {
-      window.google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleCredential, auto_select: true });
-    }
-  };
-  tryInit();
-  window.addEventListener('load', tryInit);
+async function onGoogleCredential(response) {
+  try {
+    const data = await api('/api/auth/google', { method: 'POST', body: { credential: response.credential } });
+    setUser(data.user);
+    showToast('Signed in as ' + (data.user.name || data.user.email));
+    await migrateLocalSaves(data.googleSub);
+  } catch (e) {
+    showToast(e.message);
+  }
 }
 
-function signIn() { window.google && window.google.accounts.id.prompt(); }
-
-function handleCredential(response) {
-  const payload = parseJwt(response.credential);
-  currentUser = payload;
-  const stored = localStorage.getItem('almighty_saved_' + payload.sub);
-  savedPrayers = stored ? JSON.parse(stored) : [];
-  document.getElementById('navSignIn').style.display = 'none';
-  const avatar = document.getElementById('navAvatar');
-  avatar.style.display = 'flex';
-  const initials = ((payload.given_name || '')[0] || '') + ((payload.family_name || '')[0] || '');
-  avatar.textContent = initials.toUpperCase() || payload.email[0].toUpperCase();
-  avatar.title = payload.name || payload.email;
-  showToast('Signed in as ' + (payload.name || payload.email));
-  if (document.getElementById('page-saved').classList.contains('active')) renderSaved();
+// One-time move of prayers saved in this browser by the previous version of the site
+async function migrateLocalSaves(googleSub) {
+  const key = 'almighty_saved_' + googleSub;
+  let old = [];
+  try { old = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+  if (!Array.isArray(old) || !old.length) return;
+  let moved = 0;
+  for (const p of old.slice().reverse()) {
+    try {
+      await api('/api/prayers', { method: 'POST', body: { topic: p.topic, text: p.text, createdAt: p.id } });
+      moved++;
+    } catch {}
+  }
+  try { localStorage.removeItem(key); } catch {}
+  if (moved) {
+    state.saved = null;
+    if (location.hash === '#saved') renderSaved(true);
+    showToast(`Moved ${moved} saved prayer${moved === 1 ? '' : 's'} to your account`);
+  }
 }
 
-function parseJwt(token) {
-  const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-  return JSON.parse(decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+function setUser(user) {
+  state.user = user;
+  state.saved = null;
+  const avatar = $('avatarBtn');
+  if (user) {
+    $('navSignIn').style.display = 'none';
+    avatar.style.display = 'flex';
+    const initials = (user.name || user.email || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    avatar.innerHTML = user.picture
+      ? `<img src="${esc(user.picture)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${esc(initials)}'))">`
+      : esc(initials);
+    $('accountName').textContent = user.name || 'Signed in';
+    $('accountEmail').textContent = user.email || '';
+  } else {
+    avatar.style.display = 'none';
+    $('navSignIn').style.display = 'flex';
+    closeMenu();
+    refreshSignInButtons();
+  }
+  if (state.current) renderCurrent();
+  if (location.hash === '#saved') renderSaved(true);
 }
 
+function toggleMenu() {
+  const open = $('accountMenu').classList.toggle('open');
+  $('avatarBtn').setAttribute('aria-expanded', open);
+}
+function closeMenu() {
+  $('accountMenu').classList.remove('open');
+  $('avatarBtn').setAttribute('aria-expanded', 'false');
+}
+
+async function signOut() {
+  try { await api('/api/logout', { method: 'POST' }); } catch {}
+  if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
+  setUser(null);
+  showToast('Signed out');
+}
+
+async function deleteAccount() {
+  closeMenu();
+  if (!confirm('Delete your Almighty account and all saved prayers? This cannot be undone.')) return;
+  try {
+    await api('/api/me', { method: 'DELETE' });
+    if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
+    setUser(null);
+    showToast('Your account and saved prayers were deleted');
+  } catch (e) { showToast(e.message); }
+}
+
+// ─── ADS ─────────────────────────────────────────────────
+function setupAds() {
+  const { adsenseClient, adsenseSlot } = state.config;
+  const slots = document.querySelectorAll('[data-ad]');
+  if (adsenseClient) {
+    const s = document.createElement('script');
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(adsenseClient);
+    document.head.appendChild(s);
+    if (!adsenseSlot) return; // Auto ads place themselves
+    slots.forEach(slot => {
+      slot.classList.add('live');
+      slot.innerHTML = `<div class="ad-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(adsenseClient)}" data-ad-slot="${esc(adsenseSlot)}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+    });
+  } else if (new URLSearchParams(location.search).get('ads') === 'preview') {
+    slots.forEach(slot => { slot.classList.add('preview'); slot.textContent = 'Ad space'; });
+  }
+}
+
+// ─── UI ──────────────────────────────────────────────────
+let toastTimer;
 function showToast(msg) {
-  const t = document.getElementById('toast');
+  const t = $('toast');
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2800);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
 }
 
-function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function renderStatic() {
+  $('year').textContent = new Date().getFullYear();
+  $('catGrid').innerHTML = CATEGORIES.map(([sym, name, sub, topic]) =>
+    `<button class="cat-card" data-topic="${esc(topic)}"><div class="cat-symbol">${sym}</div><div class="cat-name">${esc(name)}</div><div class="cat-sub">${esc(sub)}</div></button>`
+  ).join('');
+  const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+  const [text, ref] = VERSES_OF_DAY[day % VERSES_OF_DAY.length];
+  $('votdText').textContent = '“' + text + '”';
+  $('votdRef').textContent = ref + ' · World English Bible';
+}
+
+// ─── START ───────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  renderStatic();
+  route();
+  window.addEventListener('hashchange', route);
+
+  $('prayerTopic').addEventListener('input', updateCount);
+  $('prayerTopic').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) generatePrayer(); });
+  $('generateBtn').addEventListener('click', generatePrayer);
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-topic]');
+    if (t) { goPray(t.dataset.topic); return; }
+    if (!e.target.closest('.nav-right')) closeMenu();
+  });
+  $('savedContent').addEventListener('click', onSavedClick);
+  $('avatarBtn').addEventListener('click', toggleMenu);
+  $('signOutBtn').addEventListener('click', signOut);
+  $('deleteAccountBtn').addEventListener('click', deleteAccount);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+  try { state.config = await api('/api/config'); } catch {}
+  try { const { user } = await api('/api/me'); if (user) setUser(user); } catch {}
+  watchGoogleScript();
+  setupAds();
+});
 </script>
 </body>
 </html>

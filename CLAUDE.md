@@ -1,48 +1,54 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for Claude when working in this repository.
 
 ## What this is
 
-Almighty is a static, no-build Christian prayer generation site deployed to GitHub Pages. It calls the Anthropic API directly from the browser — there is no backend.
+Almighty is a Christian prayer site. A visitor describes what's on their heart; the site returns a personal prayer plus 3 related Bible verses. Signed-in users (Google) can save prayers and see them on any device.
 
-**Live URL:** https://edselgrca-ops.github.io/almighty
-
-## Local development
-
-```bash
-open index.html
-```
-
-No build, no server, no dependencies to install. Google Sign-In requires the origin to be registered in the OAuth client; `http://localhost` is already allowed for local testing (serve via `python3 -m http.server` if you need a localhost origin).
-
-## Architecture
-
-The app is a vanilla-JS SPA with CSS-class-based page switching. All four "pages" (home, gen, cat, saved) are always in the DOM; `showPage(id)` toggles `.active` on the right `#page-<id>` div and the matching nav link.
-
-### Two parallel versions — keep them in sync
-
-`index.html` is **self-contained**: all CSS is in a `<style>` block, all JS is in an inline `<script>`. This is what GitHub Pages actually serves.
-
-`style.css` and `app.js` are the **modular source files** — same logic, but split out and slightly more polished (e.g. `escHtml` vs `esc`, `renderPrayer` extracted). They are **not referenced by index.html**. When making changes, update both the inline version in `index.html` and the corresponding external file.
-
-### Key globals in app.js / index.html script
-
-| Variable | Purpose |
-|---|---|
-| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
-| `CLAUDE_MODEL` | Anthropic model string (currently `claude-sonnet-4-20250514`) |
-| `currentUser` | JWT payload from Google Sign-In (`null` if not signed in) |
-| `savedPrayers` | In-memory array; persisted to `localStorage` keyed by `almighty_saved_<user.sub>` |
-
-### API call
-
-`generatePrayer()` posts directly to `https://api.anthropic.com/v1/messages` from the browser. The API key must be injected at request time (or stored client-side) — there is no proxy.
-
-### Auth flow
-
-Google Sign-In uses the GSI client library. `handleCredential()` decodes the JWT with `parseJwt()`, sets `currentUser`, loads that user's prayers from localStorage, and updates the nav avatar. Saving is gated on `currentUser !== null`.
+**Live URL:** https://almighty.edselgrca.workers.dev (Cloudflare Worker named `almighty`).
 
 ## Deployment
 
-Push to `main` — GitHub Pages auto-deploys from root. When changing the OAuth client (Google Cloud Console → APIs & Services → Credentials), ensure `https://edselgrca-ops.github.io` is in **Authorized JavaScript origins**.
+Pushing to `main` deploys automatically (Cloudflare Workers Builds runs `wrangler deploy`). After a push, wait ~1 minute and check the live site. Build logs: Cloudflare dashboard → Workers & Pages → almighty → Deployments → View build history.
+
+The `name` in `wrangler.jsonc` must stay `almighty` (it must match the Worker name in Cloudflare).
+
+## Layout
+
+- `public/index.html`: the whole front end (single page, inline CSS/JS, hash routing: `#home`, `#pray`, `#categories`, `#saved`). Light and dark mode via CSS variables; bottom tab bar under 640px.
+- `public/privacy.html`: privacy page (served at `/privacy`).
+- `src/worker.js`: serves `public/` and the API.
+- `src/verses.js`: generated. 95 themed passages from the World English Bible (public domain), with "Yahweh" rendered as "the LORD". Regenerate with `tools/build_verses.py <WEB json dir> src/verses.js` (source: github.com/TehShrike/world-english-bible). Never let the AI write verse text; it only picks IDs.
+- `wrangler.jsonc`: bindings and public settings.
+
+## API (src/worker.js)
+
+| Route | Purpose |
+|---|---|
+| `POST /api/prayer` `{topic}` | Workers AI (`@cf/meta/llama-3.1-8b-instruct-fast`) writes the prayer; a second call picks 3 verse IDs, with keyword and default fallbacks |
+| `GET /api/config` | Google client ID and AdSense settings for the page |
+| `POST /api/auth/google` `{credential}` | Verifies the Google ID token (RS256 against Google JWKS, aud/iss/exp) and sets an HttpOnly `sid` session cookie (30 days) |
+| `GET /api/me`, `DELETE /api/me` | Current user; delete account and all data |
+| `POST /api/logout` | End session |
+| `GET/POST /api/prayers`, `DELETE /api/prayers/:id` | Saved prayers (max 500 per user) |
+| `GET /ads.txt` | Built from `ADSENSE_CLIENT` |
+
+Non-GET API requests must come from the same origin (checked via the `Origin` header).
+
+## Data (Cloudflare D1 `almighty-db`, binding `DB`)
+
+Tables `users`, `sessions` (stores SHA-256 of the session token), `prayers` are created automatically by `ensureSchema()`; there are no migration files. Change the schema with `CREATE ... IF NOT EXISTS` / additive `ALTER` statements in `ensureSchema()`.
+
+## Settings (`wrangler.jsonc` → `vars`)
+
+- `GOOGLE_CLIENT_ID`: Google OAuth web client. New site addresses must be added as Authorised JavaScript origins in Google Cloud Console (Google Auth Platform → Clients).
+- `ADSENSE_CLIENT` (e.g. `ca-pub-…`) and optional `ADSENSE_SLOT`. Empty = no ads. `?ads=preview` shows placeholder ad boxes.
+
+## Local testing
+
+`npx wrangler dev --local` serves the site with a local D1. Workers AI needs a Cloudflare login (`--remote`) or a mock binding.
+
+## Planned
+
+Rate limiting on `/api/prayer`; "how to pray" guides; Sign in with Apple (needs Apple Developer membership); custom domain, then AdSense.

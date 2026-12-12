@@ -4,19 +4,32 @@
   "main": "src/worker.js",
   "compatibility_date": "2025-06-01",
 
-  // The website files
+  // Website files
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/ads.txt"]
   },
 
   // Cloudflare Workers AI (free daily allowance, no API key)
-  "ai": {
-    "binding": "AI"
+  "ai": { "binding": "AI" },
+
+  // Saved prayers, users and sign-in sessions (tables are created automatically)
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "almighty-db",
+      "database_id": "0efff78f-cf9e-42b7-8e0e-3c2f1a328d5a"
+    }
+  ],
+
+  // Public settings. Fill in ADSENSE_CLIENT (e.g. "ca-pub-1234567890123456")
+  // once AdSense approves your site; ADSENSE_SLOT is optional (a display ad unit ID).
+  "vars": {
+    "GOOGLE_CLIENT_ID": "979310332442-0t0lk766on6n5r4qqdmsci9riuqjo04v.apps.googleusercontent.com",
+    "ADSENSE_CLIENT": "",
+    "ADSENSE_SLOT": ""
   },
 
-  "observability": {
-    "enabled": true
-  }
+  "observability": { "enabled": true }
 }

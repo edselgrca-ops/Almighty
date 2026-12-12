@@ -43,7 +43,7 @@ Tables `users`, `sessions` (stores SHA-256 of the session token), `prayers` (inc
 ## Settings (`wrangler.jsonc` → `vars`)
 
 - `GOOGLE_CLIENT_ID`: Google OAuth web client. New site addresses must be added as Authorised JavaScript origins in Google Cloud Console (Google Auth Platform → Clients).
-- `CANONICAL_HOST`: `almightyprayer.faith`. Page requests on any other host (www, workers.dev) get a 301 to it; `/api/*` is not redirected.
+- `CANONICAL_HOST`: `almightyprayer.faith`. Page requests on any other host (www, workers.dev) get a 301 to it; `/api/*` is not redirected. This needs `assets.run_worker_first: true` so the Worker sees page requests before static files are served.
 - `ADSENSE_CLIENT` (e.g. `ca-pub-…`) and optional `ADSENSE_SLOT`. Empty = no ads. `?ads=preview` shows placeholder ad boxes.
 
 ## Local testing

@@ -375,7 +375,8 @@ function cleanPrayer(text) {
 }
 
 function cleanIntro(text) {
-  let intro = text.replace(/^["“]|["”]$/g, '').trim();
+  let intro = text.replace(/^["“]|["”]$/g, '').trim().split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim();
+  intro = intro.replace(/:\s*["“].*$/, '.').replace(/:$/, '.');
   const prayerStart = intro.search(/\n\s*(Lord|Heavenly Father|Father God|Dear God|Dear Lord),/);
   if (prayerStart > 0) intro = intro.slice(0, prayerStart).trim();
   const sentences = intro.match(/[^.!?]+[.!?]+["”]?/g) || [intro];

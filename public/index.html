@@ -10,6 +10,12 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Almighty — A prayer for every moment" />
   <meta property="og:description" content="A personal Christian prayer for whatever is on your heart, with Bible verses to pray alongside it." />
+  <meta property="og:image" content="https://almightyprayer.faith/img/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://almightyprayer.faith/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://almightyprayer.faith/" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1a18'/%3E%3Cpath d='M32 14v36M21 26h22' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -86,6 +92,11 @@
     /* HOME */
     .hero { max-width: 600px; margin: 0 auto; padding: 72px 20px 48px; text-align: center; }
     .eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 18px; }
+    .hero.hero-with-art { padding-top: 44px; }
+    .hero-art { display: block; width: 168px; height: auto; margin: 0 auto 26px; filter: brightness(.9) contrast(1.12); opacity: 0; animation: artIn 1.2s ease .1s forwards; user-select: none; -webkit-user-drag: none; }
+    @keyframes artIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @media (prefers-color-scheme: dark) { .hero-art { filter: none; } }
+    @media (prefers-reduced-motion: reduce) { .hero-art { animation: none; opacity: 1; } }
     .hero h1 { font-family: var(--serif); font-size: 42px; font-weight: 400; line-height: 1.18; margin-bottom: 16px; }
     .hero h1 em { font-style: italic; }
     .hero p { font-size: 16px; color: var(--text-secondary); line-height: 1.75; margin-bottom: 30px; font-weight: 300; }
@@ -186,7 +197,8 @@
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; }
 
     @media (max-width: 640px) {
-      .hero { padding: 48px 20px 36px; }
+      .hero, .hero.hero-with-art { padding: 28px 20px 36px; }
+      .hero-art { width: 128px; margin-bottom: 20px; }
       .hero h1 { font-size: 32px; }
       .features { grid-template-columns: 1fr; }
       .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -227,7 +239,8 @@
 <main>
   <!-- HOME -->
   <section class="page" id="page-home">
-    <div class="hero">
+    <div class="hero hero-with-art">
+      <img class="hero-art" src="/img/praying-hands-480.webp" srcset="/img/praying-hands-480.webp 480w, /img/praying-hands-800.webp 800w" sizes="(max-width: 640px) 128px, 168px" width="480" height="694" alt="Hands folded in prayer, holding a rosary" fetchpriority="high" />
       <p class="eyebrow">Christian prayer, with Scripture</p>
       <h1>A prayer for <em>every</em> moment</h1>
       <p>Tell us what's on your heart. Almighty writes a personal prayer for you, with Bible verses to pray alongside it.</p>

@@ -18,6 +18,7 @@ The `name` in `wrangler.jsonc` must stay `almighty` (it must match the Worker na
 
 - `public/index.html`: the whole front end (single page, inline CSS/JS, hash routing: `#home`, `#pray`, `#categories`, `#saved`). Light and dark mode via CSS variables; bottom tab bar under 640px.
 - `public/privacy.html`: privacy page (served at `/privacy`).
+- `public/img/`: praying-hands-with-rosary engraving shown above the home heading (`praying-hands-480/800.webp`, cropped from the owner's transparent PNG) and `og-image.jpg` (1200×630 share preview).
 - `src/worker.js`: serves `public/` and the API.
 - `src/verses.js`: generated. 95 themed passages from the World English Bible (public domain), with "Yahweh" rendered as "the LORD". Regenerate with `tools/build_verses.py <WEB json dir> src/verses.js` (source: github.com/TehShrike/world-english-bible). Never let the AI write verse text; it only picks IDs.
 - `wrangler.jsonc`: bindings and public settings.

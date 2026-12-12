@@ -26,7 +26,7 @@ The `name` in `wrangler.jsonc` must stay `almighty` (it must match the Worker na
 
 | Route | Purpose |
 |---|---|
-| `POST /api/prayer` `{topic}` → `{word, prayer, verses}` | Workers AI (`@cf/meta/llama-3.1-8b-instruct-fast`) uses a warm, fatherly priest persona (`PERSONA`) in two parallel calls: a short intro of at most 40 words (`INTRO_TASK`, must start "My child,") and the prayer (`PRAYER_TASK`, trimmed to "Lord…Amen." by `cleanPrayer`, retried once if malformed) (`WORD:` / `PRAYER:`, split by `splitWordAndPrayer`); a second call picks 3 verse IDs, with keyword and default fallbacks. The prompt forbids claiming to hear confession or give absolution, and directs anyone mentioning self-harm or danger to emergency help |
+| `POST /api/prayer` `{topic}` → `{word, prayer, verses}` | Workers AI (`@cf/meta/llama-3.1-8b-instruct-fast`) uses a warm, fatherly priest persona (`PERSONA`) in two parallel calls: a short intro of at most 40 words (`INTRO_TASK`, must start "My child,") and the prayer (`PRAYER_TASK`, trimmed to "Lord…Amen." by `cleanPrayer`, retried once if malformed); a third call picks 3 verse IDs, with keyword and default fallbacks. The prompt forbids claiming to hear confession or give absolution, and directs anyone mentioning self-harm or danger to emergency help |
 | `GET /api/config` | Google client ID and AdSense settings for the page |
 | `POST /api/auth/google` `{credential}` | Verifies the Google ID token (RS256 against Google JWKS, aud/iss/exp) and sets an HttpOnly `sid` session cookie (30 days) |
 | `GET /api/me`, `DELETE /api/me` | Current user; delete account and all data |
@@ -51,4 +51,4 @@ Tables `users`, `sessions` (stores SHA-256 of the session token), `prayers` (inc
 
 ## Planned
 
-Rate limiting on `/api/prayer`; "how to pray" guides; Sign in with Apple (needs Apple Developer membership); custom domain, then AdSense.
+Rate limiting on `/api/prayer`; "how to pray" guides; Sign in with Apple (needs Apple Developer membership); AdSense once the custom domain is live.

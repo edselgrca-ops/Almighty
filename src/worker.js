@@ -48,10 +48,23 @@ const INTENTIONS_INTRO_TASK =
   'Begin with "My child," and tenderly show that you remember what they are carrying, then offer them today\'s prayer ' +
   'for their intentions. Do not write the prayer itself.';
 
-const PRAYER_TASK =
-  'Write the prayer for them to pray in their own voice (first person "I"), 130 to 180 words, with your warmth and fatherly ' +
-  'gentleness. Begin with "Lord," or "Heavenly Father," or "Father God," and end with "Amen." Do not quote or cite Bible verses. ' +
-  'Output only the prayer itself: no greeting to them, no title, no notes.';
+const PRAYER_VERSION = 'v2'; // bump when PRAYER_TASK changes, so cached daily prayers refresh
+
+const PRAYER_TASK = [
+  'Write the prayer for them to pray in their own voice (first person "I"), 190 to 240 words.',
+  'Voice: fresh, modern and natural, the way a young believer actually talks to God today. Short, clear sentences;',
+  'warm and honest, never stiff, churchy or archaic (no "thee", "thou" or "we beseech").',
+  'Shape it in three movements:',
+  '1. Own it: name plainly and honestly what they are bringing, in their own words, and take ownership of their part',
+  '(for example "I choose to…", "I\'m ready to…", "I\'m taking the next step by…"), while trusting God with what is beyond them.',
+  '2. Trust: hand it to God with confidence in his love and faithfulness.',
+  '3. Look forward: end on real hope, something good and concrete to look forward to (a new day, growth, peace, people they love,',
+  'what God is already doing), spoken with quiet confidence (for example "I\'m looking forward to…", "I can\'t wait to see…").',
+  'Keep the hope honest: never promise a specific outcome such as a cure, a job or a result; anchor it in God\'s presence and goodness.',
+  'For grief or loss, stay gentle: let hope be comfort and the promise of God\'s nearness, not cheerfulness.',
+  'Begin with "Lord," or "Heavenly Father," or "Father God," and end with "Amen." Do not quote or cite Bible verses.',
+  'Output only the prayer itself: no greeting to them, no title, no headings or numbers, no notes.',
+].join(' ');
 
 // ───────────────────────── helpers ─────────────────────────
 
@@ -391,10 +404,10 @@ async function generatePrayer(env, topic, { request, introTask = INTRO_TASK, pra
   request = request || 'I would like you to generate me a prayer for: ' + topic;
   const [introRaw, prayerRaw] = await Promise.all([
     askPriest(env, introTask, request, 90, 0.7).catch(() => ''),
-    askPriest(env, prayerTask, request, 420, 0.8),
+    askPriest(env, prayerTask, request, 560, 0.8),
   ]);
   let prayer = cleanPrayer(prayerRaw);
-  if (!prayer) prayer = cleanPrayer(await askPriest(env, prayerTask, request, 420, 0.6)) || prayerRaw;
+  if (!prayer) prayer = cleanPrayer(await askPriest(env, prayerTask, request, 560, 0.6)) || prayerRaw;
   return { word: cleanIntro(introRaw), prayer };
 }
 
@@ -479,7 +492,7 @@ const SEASON_THEMES = {
 
 async function momentPrayer(env, date, hour, day) {
   const part = partOfDay(hour);
-  const key = `${date}|${part}`;
+  const key = `${PRAYER_VERSION}|${date}|${part}`;
   const cached = await env.DB.prepare(`SELECT word, prayer, verse_ids FROM moment_prayers WHERE key = ?`).bind(key).first();
   if (cached) return { word: cached.word, prayer: cached.prayer, verses: expandVerses(safeParse(cached.verse_ids)) };
 
@@ -499,7 +512,7 @@ async function momentPrayer(env, date, hour, day) {
 }
 
 async function personalPrayer(env, user, date, hour, day, intentions, topics, refresh) {
-  const basis = await sha256(JSON.stringify([intentions.map(i => [i.text, i.due_date]), topics]));
+  const basis = await sha256(JSON.stringify([PRAYER_VERSION, intentions.map(i => [i.text, i.due_date]), topics]));
   if (!refresh) {
     const cached = await env.DB.prepare(`SELECT basis, word, prayer, verse_ids FROM daily_prayers WHERE user_id = ? AND date = ?`)
       .bind(user.id, date).first();

@@ -60,6 +60,7 @@ const PRAYER_TASK = [
   '2. Trust: hand it to God with confidence in his love and faithfulness.',
   '3. Look forward: end on real hope, something good and concrete to look forward to (a new day, growth, peace, people they love,',
   'what God is already doing), spoken with quiet confidence (for example "I\'m looking forward to…", "I can\'t wait to see…").',
+  'Vary your wording: do not start more than one sentence with the same phrase, and use any "looking forward" phrase only once.',
   'Keep the hope honest: never promise a specific outcome such as a cure, a job or a result; anchor it in God\'s presence and goodness.',
   'For grief or loss, stay gentle: let hope be comfort and the promise of God\'s nearness, not cheerfulness.',
   'Begin with "Lord," or "Heavenly Father," or "Father God," and end with "Amen." Do not quote or cite Bible verses.',

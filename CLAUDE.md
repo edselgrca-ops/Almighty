@@ -20,7 +20,7 @@ The `name` in `wrangler.jsonc` must stay `almighty` (it must match the Worker na
 
 ## Layout
 
-- `public/index.html`: the whole front end (single page, inline CSS/JS, hash routing: `#home`, `#pray`, `#categories`, `#intentions`, `#saved`). Light and dark mode via CSS variables; bottom tab bar under 640px.
+- `public/index.html`: the whole front end (single page, inline CSS/JS, hash routing: `#home`, `#pray`, `#categories`, `#intentions`, `#group`, `#saved`). Light and dark mode via CSS variables; bottom tab bar under 640px.
 - `public/privacy.html`: privacy page (served at `/privacy`).
 - `public/img/`: praying-hands-with-rosary engraving shown above the home heading (`praying-hands-480/800.webp`, cropped from the owner's transparent PNG) and `og-image.jpg` (1200×630 share preview).
 - `src/worker.js`: serves `public/` and the API.
@@ -40,6 +40,7 @@ The `name` in `wrangler.jsonc` must stay `almighty` (it must match the Worker na
 | `GET/POST /api/prayers`, `DELETE /api/prayers/:id` | Saved prayers (max 500 per user) |
 | `GET /api/today?date=YYYY-MM-DD&hour=H[&refresh=1]` | Prayer for today. Personal if the user has active intentions or opted-in history (cached per user per date in `daily_prayers`, regenerated when the basis changes or on refresh); otherwise a "moment" prayer shared by everyone, cached per local date + part of day in `moment_prayers`. Also returns follow-ups for dated intentions whose date has passed |
 | `GET/POST /api/intentions`, `PATCH/DELETE /api/intentions/:id` | Intentions (text ≤200, optional due date, status active/answered, `followedUp`; max 30 active) |
+| `/api/groups…` | Prayer groups (`src/groups.js`): private groups joined by invite link `/?join=CODE#group`, a shared prayer list with once-a-day "I prayed" per person, today's Rosary and a leader-run 9-day novena, and a group prayer for today (cached per group per date in `group_prayers`). Members only; see the route list at the top of `src/groups.js` |
 | `GET/PUT /api/settings` `{personalize}` | Opt-in for prayer history; turning off deletes `prayer_history` and cached daily prayers |
 | `GET /ads.txt` | Built from `ADSENSE_CLIENT` |
 
@@ -47,7 +48,7 @@ Non-GET API requests must come from the same origin (checked via the `Origin` he
 
 ## Data (Cloudflare D1 `almighty-db`, binding `DB`)
 
-Tables `users` (incl. `personalize`), `sessions` (stores SHA-256 of the session token), `prayers` (includes the priest's `word`), `intentions`, `daily_prayers`, `moment_prayers`, `prayer_history` (only written when `personalize` is on; kept 60 days) are created automatically by `ensureSchema()`; there are no migration files. Change the schema with `CREATE ... IF NOT EXISTS` / additive `ALTER` statements in `ensureSchema()`.
+Tables `users` (incl. `personalize`), `sessions` (stores SHA-256 of the session token), `prayers` (includes the priest's `word`), `intentions`, `daily_prayers`, `moment_prayers`, `prayer_history` (only written when `personalize` is on; kept 60 days), and the group tables `groups`, `group_members`, `group_intentions`, `group_prayed`, `group_prayers` (defined in `src/groups.js` as `GROUP_SCHEMA`) are created automatically by `ensureSchema()`; there are no migration files. Change the schema with `CREATE ... IF NOT EXISTS` / additive `ALTER` statements in `ensureSchema()`.
 
 ## Settings (`wrangler.jsonc` → `vars`)
 

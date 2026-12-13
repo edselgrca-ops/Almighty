@@ -15,6 +15,7 @@
 
 import { VERSES } from './verses.js';
 import { churchDay, seasonPhrase, partOfDay } from './calendar.js';
+import { GROUP_SCHEMA, handleGroups, groupDeleteStatements } from './groups.js';
 
 const MODEL = '@cf/meta/llama-3.1-8b-instruct-fast';
 const SESSION_DAYS = 30;
@@ -131,6 +132,7 @@ async function ensureSchema(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS prayer_history (
       id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, topic TEXT NOT NULL, created_at INTEGER NOT NULL)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS history_by_user ON prayer_history (user_id, created_at DESC)`),
+    ...GROUP_SCHEMA.map(sql => db.prepare(sql)),
   ]);
   const { results: cols } = await db.prepare(`PRAGMA table_info(prayers)`).all();
   if (!cols.some(c => c.name === 'word')) {
@@ -250,6 +252,7 @@ async function handleDeleteAccount(request, env) {
   const user = await currentUser(request, env);
   if (!user) return err('Please sign in first.', 401);
   await env.DB.batch([
+    ...groupDeleteStatements(env, user.id),
     env.DB.prepare(`DELETE FROM prayers WHERE user_id = ?`).bind(user.id),
     env.DB.prepare(`DELETE FROM intentions WHERE user_id = ?`).bind(user.id),
     env.DB.prepare(`DELETE FROM daily_prayers WHERE user_id = ?`).bind(user.id),
@@ -384,14 +387,14 @@ function cleanIntro(text) {
   return /^my child/i.test(intro) ? intro : '';
 }
 
-async function generatePrayer(env, topic, { request, introTask = INTRO_TASK } = {}) {
+async function generatePrayer(env, topic, { request, introTask = INTRO_TASK, prayerTask = PRAYER_TASK } = {}) {
   request = request || 'I would like you to generate me a prayer for: ' + topic;
   const [introRaw, prayerRaw] = await Promise.all([
     askPriest(env, introTask, request, 90, 0.7).catch(() => ''),
-    askPriest(env, PRAYER_TASK, request, 420, 0.8),
+    askPriest(env, prayerTask, request, 420, 0.8),
   ]);
   let prayer = cleanPrayer(prayerRaw);
-  if (!prayer) prayer = cleanPrayer(await askPriest(env, PRAYER_TASK, request, 420, 0.6)) || prayerRaw;
+  if (!prayer) prayer = cleanPrayer(await askPriest(env, prayerTask, request, 420, 0.6)) || prayerRaw;
   return { word: cleanIntro(introRaw), prayer };
 }
 
@@ -654,6 +657,13 @@ async function handleSettings(request, env) {
   return err('Method not allowed', 405);
 }
 
+// ───────────────────────── prayer groups ─────────────────────────
+
+const GROUP_CTX = {
+  json, err, readJson, currentUser, sha256, expandVerses, safeParse, pickVerses, generatePrayer, aiErrorResponse,
+  churchDay, seasonPhrase, partOfDay,
+};
+
 // ───────────────────────── router ─────────────────────────
 
 export default {
@@ -701,6 +711,7 @@ export default {
       const im = path.match(/^\/api\/intentions\/([0-9a-f-]{36})$/);
       if (im) return await handleIntentions(request, env, im[1]);
       if (path === '/api/settings') return await handleSettings(request, env);
+      if (path === '/api/groups' || path.startsWith('/api/groups/')) return await handleGroups(request, env, url, GROUP_CTX);
       const m = path.match(/^\/api\/prayers\/([0-9a-f-]{36})$/);
       if (m) return await handlePrayers(request, env, m[1]);
       return err('Not found', 404);

@@ -245,6 +245,55 @@
       .intention { flex-wrap: wrap; }
     }
 
+    /* PRAYER GROUP */
+    html.large-text main { zoom: 1.15; }
+    .group-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .text-size-btn { flex: none; margin-top: 6px; }
+    .group-switch { margin-bottom: 18px; }
+    .chip.active { color: var(--text); border-color: var(--border-strong); font-weight: 500; }
+    .invite-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border: 0.5px solid var(--border); background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 14px 18px; margin-bottom: 28px; }
+    .invite-box strong { display: block; font-size: 14px; font-weight: 500; }
+    .invite-box span { font-size: 12px; color: var(--text-tertiary); letter-spacing: .02em; }
+    .invite-box .card-actions, .devotion .card-actions, .group-settings .card-actions { padding: 0; border: 0; }
+    .section-title { font-family: var(--serif); font-size: 19px; font-weight: 400; margin: 6px 0 12px; }
+    .devotion { border: 0.5px solid var(--border-md); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 14px; }
+    .devotion:last-of-type { margin-bottom: 28px; }
+    .devotion-label { font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 6px; }
+    .devotion h3 { font-family: var(--serif); font-size: 18px; font-weight: 400; margin-bottom: 8px; }
+    .devotion-for { font-size: 14px; color: var(--text-secondary); margin-bottom: 6px; }
+    .mysteries { padding-left: 22px; margin-bottom: 14px; font-size: 14.5px; line-height: 1.9; }
+    .mysteries span { font-size: 12px; color: var(--text-tertiary); }
+    .novena-day { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+    .novena-dots { display: flex; gap: 6px; margin-bottom: 14px; }
+    .novena-dots span { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--border-strong); }
+    .novena-dots span.on { background: var(--text); border-color: var(--text); }
+    .novena-start summary, .group-settings summary { cursor: pointer; font-size: 14px; color: var(--text-secondary); }
+    .novena-start form { display: grid; gap: 10px; margin-top: 14px; }
+    .novena-start input[type=text], .group-row input, .field-inline input { font: inherit; font-size: 14px; color: var(--text); background: var(--bg-secondary); border: 0.5px solid var(--border-md); border-radius: var(--radius); padding: 10px 12px; min-width: 0; color-scheme: light dark; }
+    .novena-start .quick-chips { margin-bottom: 0; }
+    .novena-start .btn { justify-self: start; }
+    .field-inline { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 10px; }
+    .group-add { grid-template-columns: 1fr auto; }
+    .field-hint.check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .action-btn.prayed { color: var(--text); opacity: .8; }
+    .group-share { padding: 4px 0 18px; border: 0; gap: 10px; }
+    .group-settings { border-top: 0.5px solid var(--border); padding-top: 18px; margin-top: 28px; }
+    .group-settings .card-actions { margin-top: 14px; }
+    .group-settings .group-forms { margin-top: 4px; }
+    .action-btn.danger { color: #b3261e; }
+    @media (prefers-color-scheme: dark) { .action-btn.danger { color: #f2b8b5; } }
+    .group-forms { display: grid; gap: 12px; }
+    .group-form { border: 0.5px solid var(--border-md); border-radius: var(--radius-lg); padding: 18px 20px; }
+    .group-form h3 { font-family: var(--serif); font-size: 18px; font-weight: 400; margin-bottom: 4px; }
+    .group-form p { font-size: 13px; color: var(--text-secondary); font-weight: 300; margin-bottom: 12px; }
+    .group-forms.compact .group-form { padding: 14px 16px; }
+    .group-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    #groupPrayerBox:not(:empty) { margin-bottom: 8px; }
+    @media (max-width: 640px) {
+      .group-head h2 { font-size: 24px; }
+      .tab { font-size: 10.5px; }
+    }
+
     /* ADS */
     .ad-slot { display: none; margin: 28px auto 0; max-width: 728px; }
     .ad-slot.live { display: block; }
@@ -286,6 +335,7 @@
     <a class="nav-link" data-page="pray" href="#pray">Pray</a>
     <a class="nav-link" data-page="categories" href="#categories">Categories</a>
     <a class="nav-link" data-page="intentions" href="#intentions">Intentions</a>
+    <a class="nav-link" data-page="group" href="#group">Group</a>
     <a class="nav-link" data-page="saved" href="#saved">Saved</a>
   </nav>
   <div class="nav-right">
@@ -297,6 +347,7 @@
         <div class="account-email" id="accountEmail"></div>
       </div>
       <a class="menu-item" href="#intentions" role="menuitem">My intentions</a>
+      <a class="menu-item" href="#group" role="menuitem">Prayer group</a>
       <a class="menu-item" href="#saved" role="menuitem">Saved prayers</a>
       <button class="menu-item" id="signOutBtn" role="menuitem">Sign out</button>
       <button class="menu-item danger" id="deleteAccountBtn" role="menuitem">Delete account and data</button>
@@ -401,6 +452,13 @@
     </div>
   </section>
 
+  <!-- PRAYER GROUP -->
+  <section class="page" id="page-group">
+    <div class="container">
+      <div id="groupContent"></div>
+    </div>
+  </section>
+
   <!-- SAVED -->
   <section class="page" id="page-saved">
     <div class="container">
@@ -421,6 +479,7 @@
   <a class="tab" data-page="pray" href="#pray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 8h10"/></svg>Pray</a>
   <a class="tab" data-page="categories" href="#categories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Topics</a>
   <a class="tab" data-page="intentions" href="#intentions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Intentions</a>
+  <a class="tab" data-page="group" href="#group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M15 14.3c2.6-.4 4.8 1.2 5.5 4.2"/></svg>Group</a>
   <a class="tab" data-page="saved" href="#saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>Saved</a>
 </nav>
 
@@ -474,6 +533,11 @@ const state = {
   today: null,           // response from /api/today
   todayDirty: true,
   intentions: null,      // { intentions, personalize } once loaded
+  groups: null,          // my prayer groups once loaded
+  group: null,           // the open group's details
+  groupId: null,
+  groupPrayer: null,     // today's prayer for the open group
+  pendingJoin: null,     // invite code from a link, until joined
   googleReady: false,
   googleInitialised: false,
 };
@@ -500,7 +564,7 @@ async function api(path, options = {}) {
 }
 
 // ─── ROUTING ─────────────────────────────────────────────
-const PAGES = ['home', 'pray', 'categories', 'intentions', 'saved'];
+const PAGES = ['home', 'pray', 'categories', 'intentions', 'group', 'saved'];
 function route() {
   const page = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
@@ -513,6 +577,7 @@ function route() {
   closeMenu();
   if (page === 'saved') renderSaved(true);
   if (page === 'intentions') renderIntentions(true);
+  if (page === 'group') renderGroup(true);
   if (page === 'home' && state.todayDirty && state.booted) loadToday();
   if (page === 'pray' && matchMedia('(min-width: 641px)').matches) $('prayerTopic').focus({ preventScroll: true });
 }
@@ -795,6 +860,439 @@ async function onIntentionsChange(e) {
   } catch (err) { e.target.checked = !on; showToast(err.message); }
 }
 
+// ─── PRAYER GROUP ────────────────────────────────────────
+// A private group (such as a parish prayer group) with a shared prayer list, today's Rosary and a group novena.
+const ROSARY = {
+  joyful: ['The Joyful Mysteries', [
+    ['The Annunciation', 'Luke 1:26-38'], ['The Visitation', 'Luke 1:39-56'], ['The Nativity', 'Luke 2:1-20'],
+    ['The Presentation in the Temple', 'Luke 2:22-38'], ['The Finding in the Temple', 'Luke 2:41-52']]],
+  sorrowful: ['The Sorrowful Mysteries', [
+    ['The Agony in the Garden', 'Matthew 26:36-46'], ['The Scourging at the Pillar', 'John 19:1'],
+    ['The Crowning with Thorns', 'Matthew 27:27-31'], ['The Carrying of the Cross', 'John 19:17'],
+    ['The Crucifixion', 'Luke 23:33-46']]],
+  glorious: ['The Glorious Mysteries', [
+    ['The Resurrection', 'Matthew 28:1-10'], ['The Ascension', 'Acts 1:6-11'], ['The Descent of the Holy Spirit', 'Acts 2:1-13'],
+    ['The Assumption of Mary', ''], ['The Coronation of Mary', 'Revelation 12:1']]],
+  luminous: ['The Luminous Mysteries', [
+    ['The Baptism in the Jordan', 'Matthew 3:13-17'], ['The Wedding at Cana', 'John 2:1-11'],
+    ['The Proclamation of the Kingdom', 'Mark 1:14-15'], ['The Transfiguration', 'Matthew 17:1-8'],
+    ['The Institution of the Eucharist', 'Luke 22:14-20']]],
+};
+const ROSARY_BY_DAY = ['glorious', 'joyful', 'sorrowful', 'glorious', 'luminous', 'sorrowful', 'joyful']; // Sunday first
+const NOVENA_IDEAS = ['Novena to Our Mother of Perpetual Help', 'Divine Mercy Novena', 'Novena to St. Jude', 'Novena to the Sacred Heart', 'Novena to the Holy Spirit'];
+
+function rosaryToday() {
+  const d = new Date();
+  const key = ROSARY_BY_DAY[d.getDay()];
+  return { key, weekday: d.toLocaleDateString(undefined, { weekday: 'long' }), title: ROSARY[key][0], mysteries: ROSARY[key][1] };
+}
+
+function inviteLink(code) { return `${location.origin}/?join=${encodeURIComponent(code)}#group`; }
+const isPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+// Facebook Messenger: on a phone, open the Messenger app with the link; otherwise use the share sheet, or copy.
+async function shareToMessenger({ link, text, title }) {
+  if (link && !text && isPhone()) { location.href = 'fb-messenger://share/?link=' + encodeURIComponent(link); return; }
+  const full = [text, link].filter(Boolean).join('\n\n');
+  if (navigator.share) {
+    try { await navigator.share({ title: title || 'Almighty', text: full }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(full); showToast('Copied. Paste it into your Messenger group chat.'); }
+  catch { showToast('Copy failed. Please select the text and copy it.'); }
+}
+
+function groupListText(g) {
+  const lines = [`🙏 ${g.name}: our prayer list`, ''];
+  g.intentions.forEach(i => lines.push(`• ${i.text} (${i.author})`));
+  if (!g.intentions.length) lines.push('No intentions yet. Add yours on Almighty.');
+  const r = rosaryToday();
+  lines.push('', `Today's Rosary: ${r.title}`);
+  if (g.novena && g.novena.day >= 1 && g.novena.day <= 9) lines.push(`${g.novena.title}: day ${g.novena.day} of 9`);
+  return lines.join('\n');
+}
+
+const groupHeader = (title, sub) => `<div class="page-header"><h2>${esc(title)}</h2>${sub ? `<p>${sub}</p>` : ''}</div>`;
+const textSizeBtn = () => `<button class="action-btn text-size-btn" data-g="textsize" aria-pressed="${document.documentElement.classList.contains('large-text')}">${document.documentElement.classList.contains('large-text') ? 'Normal text' : 'Larger text'}</button>`;
+
+function setTextSize(large) {
+  document.documentElement.classList.toggle('large-text', large);
+  try { localStorage.setItem('almighty_large_text', large ? '1' : ''); } catch {}
+}
+
+async function renderGroup(refresh) {
+  const box = $('groupContent');
+  const intro = 'Pray together with your prayer group: share intentions, pray today\'s Rosary and keep a novena as one.';
+  if (!state.user) {
+    let invited = '';
+    if (state.pendingJoin) invited = '<p><strong>You\'ve been invited to join a prayer group.</strong></p>';
+    box.innerHTML = `${groupHeader('Prayer group', intro)}
+      <div class="gate">
+        <h3>Pray together, wherever you are</h3>
+        ${invited}
+        <p>Sign in with Google to join or start a private prayer group. Only members can see the group and its prayer list.</p>
+        <div class="gsi-slot gate-signin"></div>
+      </div>`;
+    refreshSignInButtons();
+    return;
+  }
+
+  if (state.pendingJoin) return renderJoinPreview(box);
+
+  if (refresh || !state.groups) {
+    if (!state.groups) box.innerHTML = groupHeader('Prayer group') + '<div class="spinner" style="display:block">Loading</div>';
+    try { state.groups = (await api('/api/groups')).groups; }
+    catch (e) {
+      if (e.status === 401) { setUser(null); return; }
+      box.innerHTML = groupHeader('Prayer group') + `<div class="empty-state">${esc(e.message)}</div>`;
+      return;
+    }
+  }
+
+  if (!state.groups.length) {
+    box.innerHTML = `${groupHeader('Prayer group', intro)}${groupForms(true)}`;
+    return;
+  }
+
+  let id = state.groupId;
+  try { id = id || localStorage.getItem('almighty_group'); } catch {}
+  if (!state.groups.some(g => g.id === id)) id = state.groups[0].id;
+  state.groupId = id;
+
+  if (refresh || !state.group || state.group.id !== id) {
+    try { state.group = (await api(`/api/groups/${id}?date=${localNow().date}`)).group; }
+    catch (e) {
+      if (e.status === 404) { state.groups = null; state.groupId = null; return renderGroup(true); }
+      box.innerHTML = groupHeader('Prayer group') + `<div class="empty-state">${esc(e.message)}</div>`;
+      return;
+    }
+  }
+  box.innerHTML = groupDetailHtml(state.group);
+}
+
+async function renderJoinPreview(box) {
+  box.innerHTML = groupHeader('Prayer group') + '<div class="spinner" style="display:block">Loading</div>';
+  try {
+    const { group } = await api('/api/groups/preview?code=' + encodeURIComponent(state.pendingJoin));
+    if (group.joined) { clearPendingJoin(); state.groupId = group.id; return renderGroup(true); }
+    box.innerHTML = `${groupHeader('Prayer group')}
+      <div class="gate">
+        <h3>Join ${esc(group.name)}?</h3>
+        <p>${group.members} member${group.members === 1 ? '' : 's'} pray together here. Members see your first name and the intentions you add to the group.</p>
+        <div class="card-actions" style="justify-content:center;border:0;padding:0">
+          <button class="btn btn-dark" data-g="join-confirm">Join the group</button>
+          <button class="btn btn-ghost" data-g="join-cancel">Not now</button>
+        </div>
+      </div>`;
+  } catch (e) {
+    clearPendingJoin();
+    box.innerHTML = `${groupHeader('Prayer group')}<div class="empty-state">${esc(e.message)}</div>${groupForms(true)}`;
+  }
+}
+
+function clearPendingJoin() {
+  state.pendingJoin = null;
+  try { sessionStorage.removeItem('almighty_join'); } catch {}
+}
+
+function groupForms(open) {
+  return `
+    <div class="group-forms">
+      <form class="group-form" id="createGroupForm">
+        <h3>Start a group</h3>
+        <p>You'll get a link to invite your group on Messenger.</p>
+        <div class="group-row">
+          <input type="text" id="groupName" maxlength="60" placeholder="e.g. Tuesday Rosary group" aria-label="Group name" required />
+          <button class="btn btn-dark" type="submit">Start</button>
+        </div>
+      </form>
+      <form class="group-form" id="joinGroupForm">
+        <h3>Join a group</h3>
+        <p>Open the invite link you were sent, or type its code here.</p>
+        <div class="group-row">
+          <input type="text" id="joinCode" maxlength="12" placeholder="Invite code" aria-label="Invite code" autocapitalize="characters" required />
+          <button class="btn btn-ghost" type="submit">Join</button>
+        </div>
+      </form>
+    </div>`.replace('class="group-forms"', `class="group-forms${open ? '' : ' compact'}"`);
+}
+
+function groupDetailHtml(g) {
+  const names = g.members.map(m => m.me ? 'you' : m.name);
+  const membersLine = names.length <= 4 ? names.join(', ') : `${names.slice(0, 3).join(', ')} and ${names.length - 3} others`;
+  const switcher = state.groups.length > 1
+    ? `<div class="quick-chips group-switch">${state.groups.map(x => `<button class="chip${x.id === g.id ? ' active' : ''}" data-g="switch" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>` : '';
+  const r = rosaryToday();
+  const prayedBtn = (target, t, label) => t.prayedByMe
+    ? `<button class="action-btn prayed" disabled>✓ You prayed${t.prayedToday > 1 ? ` · ${t.prayedToday} today` : ''}</button>`
+    : `<button class="action-btn primary" data-g="prayed" data-target="${esc(target)}">${label}${t.prayedToday ? ` · ${t.prayedToday} today` : ''}</button>`;
+
+  const intentionItem = (i, answered) => `
+    <div class="intention${answered ? ' answered' : ''}" data-id="${esc(i.id)}">
+      <div class="intention-main">
+        <div class="intention-text">${esc(i.text)}</div>
+        <div class="intention-due">${esc(i.author)}${i.mine ? ' (you)' : ''}</div>
+      </div>
+      <div class="card-actions">
+        ${answered ? '' : prayedBtn(i.id, i, 'I prayed')}
+        ${i.canEdit ? (answered
+          ? '<button class="action-btn" data-g="status" data-status="active">Pray again</button>'
+          : '<button class="action-btn" data-g="status" data-status="answered">Answered ✓</button>') : ''}
+        ${i.canEdit ? '<button class="action-btn" data-g="remove-intention" aria-label="Remove">Remove</button>' : ''}
+      </div>
+    </div>`;
+
+  let novena = '';
+  if (g.novena) {
+    const n = g.novena, day = n.day;
+    const when = day < 1 ? `Starts ${esc(formatDue(n.startDate))}` : day > 9 ? 'Finished. Thanks be to God.' : `Day ${day} of 9`;
+    novena = `
+      <div class="devotion">
+        <div class="devotion-label">Our novena</div>
+        <h3>${esc(n.title)}</h3>
+        ${n.intention ? `<p class="devotion-for">For ${esc(n.intention)}</p>` : ''}
+        <p class="novena-day">${when}</p>
+        ${day >= 1 && day <= 9 ? `<div class="novena-dots" aria-hidden="true">${Array.from({ length: 9 }, (_, k) => `<span class="${k < day ? 'on' : ''}"></span>`).join('')}</div>` : ''}
+        <div class="card-actions">
+          ${day >= 1 && day <= 9 ? prayedBtn('novena', n, 'I prayed today') : ''}
+          ${g.isOwner ? '<button class="action-btn" data-g="end-novena">End novena</button>' : ''}
+        </div>
+      </div>`;
+  } else if (g.isOwner) {
+    novena = `
+      <details class="devotion novena-start">
+        <summary>Start a group novena</summary>
+        <form id="novenaForm">
+          <div class="quick-chips">${NOVENA_IDEAS.map(t => `<button type="button" class="chip" data-g="novena-idea">${esc(t)}</button>`).join('')}</div>
+          <input type="text" id="novenaTitle" maxlength="60" placeholder="Which novena" aria-label="Novena" required />
+          <input type="text" id="novenaIntention" maxlength="200" placeholder="For whom or what (optional)" aria-label="Novena intention" />
+          <label class="field-inline">Starts <input type="date" id="novenaStart" value="${localNow().date}" required /></label>
+          <button class="btn btn-dark" type="submit">Start the novena</button>
+        </form>
+      </details>`;
+  }
+
+  const prayer = state.groupPrayer && state.groupPrayer.groupId === g.id ? state.groupPrayer : null;
+
+  return `
+    ${switcher}
+    <div class="page-header group-head">
+      <div><h2>${esc(g.name)}</h2><p>${g.members.length} member${g.members.length === 1 ? '' : 's'}: ${esc(membersLine)}</p></div>
+      ${textSizeBtn()}
+    </div>
+
+    <div class="invite-box">
+      <div><strong>Invite your group</strong><span>Anyone with the link can join. Code ${esc(g.inviteCode)}</span></div>
+      <div class="card-actions">
+        <button class="action-btn primary" data-g="invite-messenger">Invite on Messenger</button>
+        <button class="action-btn" data-g="invite-copy">Copy link</button>
+      </div>
+    </div>
+
+    <h3 class="section-title">Today</h3>
+    <div class="devotion">
+      <div class="devotion-label">Rosary for ${esc(r.weekday)}</div>
+      <h3>${esc(r.title)}</h3>
+      <ol class="mysteries">${r.mysteries.map(([name, ref]) => `<li>${esc(name)}${ref ? ` <span>${esc(ref)}</span>` : ''}</li>`).join('')}</ol>
+      <div class="card-actions">${prayedBtn('rosary', g.rosary, 'I prayed the Rosary')}</div>
+    </div>
+    ${novena}
+
+    <h3 class="section-title">Our prayer list</h3>
+    <form class="add-intention group-add" id="groupIntentionForm">
+      <input type="text" id="groupIntentionText" maxlength="200" placeholder="Who or what should we pray for?" aria-label="New group intention" required />
+      <button class="btn btn-dark" type="submit">Add</button>
+    </form>
+    <label class="field-hint check"><input type="checkbox" id="groupAnon" /> Don't show my name</label>
+    ${g.intentions.length ? `<div class="intention-list">${g.intentions.map(i => intentionItem(i, false)).join('')}</div>`
+      : '<div class="empty-state" style="padding:20px 0 28px"><span class="mark">♡</span>No intentions yet. Add the first one for the group to pray for.</div>'}
+    ${g.answered.length ? `<details class="answered-list"><summary>Answered prayers (${g.answered.length})</summary><div class="intention-list">${g.answered.map(i => intentionItem(i, true)).join('')}</div></details>` : ''}
+
+    <div class="card-actions group-share">
+      <button class="btn btn-dark" data-g="group-prayer">${prayer ? 'Show our prayer' : 'Pray for our intentions'}</button>
+      <button class="btn btn-ghost" data-g="share-list">Share list on Messenger</button>
+    </div>
+    <div id="groupPrayerBox">${prayer ? groupPrayerHtml(prayer) : ''}</div>
+
+    <details class="group-settings">
+      <summary>Group settings</summary>
+      <div class="card-actions">
+        ${g.isOwner ? '<button class="action-btn" data-g="rename">Rename group</button><button class="action-btn" data-g="new-code">New invite link</button>' : ''}
+        <button class="action-btn" data-g="leave">Leave group</button>
+        ${g.isOwner ? '<button class="action-btn danger" data-g="delete-group">Delete group</button>' : ''}
+      </div>
+      ${g.isOwner ? '<p class="field-hint">You lead this group. If you leave, the longest-standing member takes over.</p>' : ''}
+      <h3 class="section-title">Another group</h3>
+      ${groupForms(false)}
+    </details>`;
+}
+
+function groupPrayerHtml(p) {
+  return `
+    <div class="prayer-card">
+      <div class="card-label">Our prayer for today</div>
+      ${wordHtml(p.word)}
+      <div class="prayer-text">${esc(p.prayer)}</div>
+      ${versesHtml(p.verses)}
+      <div class="card-actions">
+        <button class="action-btn primary" data-g="share-prayer">Share on Messenger</button>
+        <button class="action-btn" data-g="copy-prayer">Copy</button>
+      </div>
+    </div>`;
+}
+
+async function loadGroupPrayer() {
+  const g = state.group;
+  const box = $('groupPrayerBox');
+  box.innerHTML = '<div class="spinner" style="display:block">Writing your group\'s prayer</div>';
+  try {
+    const { date, hour } = localNow();
+    const p = await api(`/api/groups/${g.id}/today?date=${date}&hour=${hour}`);
+    state.groupPrayer = { ...p, groupId: g.id, date };
+    box.innerHTML = groupPrayerHtml(state.groupPrayer);
+    const btn = document.querySelector('[data-g="group-prayer"]');
+    if (btn) btn.textContent = 'Show our prayer';
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) { box.innerHTML = `<div class="empty-state">${esc(e.message)}</div>`; }
+}
+
+function groupChanged() {
+  state.groupPrayer = null; // the prayer depends on the list
+  return renderGroup(true);
+}
+
+async function onGroupClick(e) {
+  const btn = e.target.closest('[data-g]');
+  if (!btn) return;
+  const g = state.group;
+  const act = btn.dataset.g;
+  try {
+    if (act === 'textsize') { setTextSize(!document.documentElement.classList.contains('large-text')); renderGroup(); return; }
+    if (act === 'join-cancel') { clearPendingJoin(); renderGroup(true); return; }
+    if (act === 'join-confirm') {
+      btn.disabled = true;
+      const { group } = await api('/api/groups/join', { method: 'POST', body: { code: state.pendingJoin } });
+      clearPendingJoin();
+      state.groupId = group.id;
+      try { localStorage.setItem('almighty_group', group.id); } catch {}
+      showToast('Welcome to ' + group.name);
+      renderGroup(true);
+      return;
+    }
+    if (act === 'switch') {
+      state.groupId = btn.dataset.id; state.group = null; state.groupPrayer = null;
+      try { localStorage.setItem('almighty_group', state.groupId); } catch {}
+      renderGroup(); return;
+    }
+    if (act === 'novena-idea') { $('novenaTitle').value = btn.textContent; $('novenaIntention').focus(); return; }
+    if (!g) return;
+    if (act === 'invite-messenger') {
+      return shareToMessenger({ link: inviteLink(g.inviteCode), title: 'Join ' + g.name });
+    }
+    if (act === 'invite-copy') {
+      return copyText(`Join our prayer group "${g.name}" on Almighty: ${inviteLink(g.inviteCode)}`);
+    }
+    if (act === 'share-list') return shareToMessenger({ text: groupListText(g), link: location.origin + '/#group', title: g.name });
+    if (act === 'group-prayer') {
+      if (state.groupPrayer && state.groupPrayer.groupId === g.id && state.groupPrayer.date === localNow().date) {
+        $('groupPrayerBox').scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
+      }
+      return loadGroupPrayer();
+    }
+    if (act === 'share-prayer') return shareToMessenger({ text: `${g.name}, our prayer for today:\n\n` + prayerAsText(state.groupPrayer), link: location.origin, title: g.name });
+    if (act === 'copy-prayer') return copyText(prayerAsText(state.groupPrayer));
+    if (act === 'prayed') {
+      btn.disabled = true;
+      await api(`/api/groups/${g.id}/prayed`, { method: 'POST', body: { target: btn.dataset.target, date: localNow().date } });
+      showToast('Amen. Thank you for praying.');
+      return renderGroup(true);
+    }
+    if (act === 'status' || act === 'remove-intention') {
+      const id = btn.closest('.intention').dataset.id;
+      if (act === 'remove-intention') {
+        if (!confirm('Remove this intention from the group list?')) return;
+        await api(`/api/groups/${g.id}/intentions/${id}`, { method: 'DELETE' });
+      } else {
+        await api(`/api/groups/${g.id}/intentions/${id}`, { method: 'PATCH', body: { status: btn.dataset.status } });
+        if (btn.dataset.status === 'answered') showToast('Thanks be to God');
+      }
+      return groupChanged();
+    }
+    if (act === 'end-novena') {
+      if (!confirm('End this novena for the whole group?')) return;
+      await api(`/api/groups/${g.id}`, { method: 'PATCH', body: { novena: null } });
+      return groupChanged();
+    }
+    if (act === 'rename') {
+      const name = prompt('New name for the group', g.name);
+      if (!name || !name.trim()) return;
+      await api(`/api/groups/${g.id}`, { method: 'PATCH', body: { name } });
+      state.groups = null;
+      return renderGroup(true);
+    }
+    if (act === 'new-code') {
+      if (!confirm('Make a new invite link? The old link will stop working. Members already in the group stay in it.')) return;
+      await api(`/api/groups/${g.id}`, { method: 'PATCH', body: { newInviteCode: true } });
+      showToast('New invite link ready');
+      return renderGroup(true);
+    }
+    if (act === 'leave') {
+      if (!confirm(`Leave ${g.name}?${g.members.length === 1 ? ' You are the only member, so the group will be deleted.' : ''}`)) return;
+      await api(`/api/groups/${g.id}/leave`, { method: 'POST' });
+      state.groups = null; state.group = null; state.groupId = null; state.groupPrayer = null;
+      try { localStorage.removeItem('almighty_group'); } catch {}
+      showToast('You left the group');
+      return renderGroup(true);
+    }
+    if (act === 'delete-group') {
+      if (!confirm(`Delete ${g.name} for everyone? Its prayer list will be deleted too. This can't be undone.`)) return;
+      await api(`/api/groups/${g.id}`, { method: 'DELETE' });
+      state.groups = null; state.group = null; state.groupId = null; state.groupPrayer = null;
+      try { localStorage.removeItem('almighty_group'); } catch {}
+      showToast('Group deleted');
+      return renderGroup(true);
+    }
+  } catch (err) { showToast(err.message); btn.disabled = false; }
+}
+
+async function onGroupSubmit(e) {
+  const form = e.target;
+  e.preventDefault();
+  const btn = form.querySelector('button[type=submit]');
+  if (btn) btn.disabled = true;
+  try {
+    if (form.id === 'createGroupForm') {
+      const { group } = await api('/api/groups', { method: 'POST', body: { name: $('groupName').value } });
+      state.groupId = group.id; state.groupPrayer = null;
+      try { localStorage.setItem('almighty_group', group.id); } catch {}
+      showToast('Your group is ready. Invite them on Messenger.');
+      return renderGroup(true);
+    }
+    if (form.id === 'joinGroupForm') {
+      state.pendingJoin = $('joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      return renderGroup(true);
+    }
+    if (form.id === 'groupIntentionForm') {
+      await api(`/api/groups/${state.group.id}/intentions`, {
+        method: 'POST', body: { text: $('groupIntentionText').value, anonymous: $('groupAnon').checked },
+      });
+      showToast('Added to the group\'s prayer list');
+      await groupChanged();
+      $('groupIntentionText') && $('groupIntentionText').focus();
+      return;
+    }
+    if (form.id === 'novenaForm') {
+      await api(`/api/groups/${state.group.id}`, {
+        method: 'PATCH',
+        body: { novena: { title: $('novenaTitle').value, intention: $('novenaIntention').value, startDate: $('novenaStart').value } },
+      });
+      showToast('Novena started. Invite the group to pray it each day.');
+      return groupChanged();
+    }
+  } catch (err) { showToast(err.message); }
+  if (btn) btn.disabled = false;
+}
+
 // ─── PRAYER ──────────────────────────────────────────────
 function updateCount() { $('charCount').textContent = $('prayerTopic').value.length + ' / 300'; }
 
@@ -1051,6 +1549,7 @@ function setUser(user) {
   state.user = user;
   state.saved = null;
   state.intentions = null;
+  if (changed) { state.groups = null; state.group = null; state.groupId = null; state.groupPrayer = null; }
   if (changed) {
     state.todayDirty = true;
     if (state.booted && (location.hash === '' || location.hash === '#home')) loadToday();
@@ -1074,6 +1573,7 @@ function setUser(user) {
   if (state.current) renderCurrent();
   if (location.hash === '#saved') renderSaved(true);
   if (location.hash === '#intentions') renderIntentions(true);
+  if (location.hash === '#group') renderGroup(true);
 }
 
 function toggleMenu() {
@@ -1147,6 +1647,13 @@ function renderStatic() {
 
 // ─── START ───────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
+  try { if (localStorage.getItem('almighty_large_text')) setTextSize(true); } catch {}
+  const join = new URLSearchParams(location.search).get('join');
+  if (join) {
+    try { sessionStorage.setItem('almighty_join', join); } catch {}
+    history.replaceState(null, '', location.pathname + '#group');
+  }
+  try { state.pendingJoin = (join || sessionStorage.getItem('almighty_join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || null; } catch {}
   renderStatic();
   route();
   window.addEventListener('hashchange', route);
@@ -1167,6 +1674,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('intentionsContent').addEventListener('click', onIntentionsClick);
   $('intentionsContent').addEventListener('submit', onIntentionsSubmit);
   $('intentionsContent').addEventListener('change', onIntentionsChange);
+  $('groupContent').addEventListener('click', onGroupClick);
+  $('groupContent').addEventListener('submit', onGroupSubmit);
   $('avatarBtn').addEventListener('click', toggleMenu);
   $('signOutBtn').addEventListener('click', signOut);
   $('deleteAccountBtn').addEventListener('click', deleteAccount);

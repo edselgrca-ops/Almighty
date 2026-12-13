@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Almighty — A prayer for every moment</title>
-  <meta name="description" content="Tell us what's on your heart. Almighty writes a personal Christian prayer for you, with Bible verses to pray alongside it." />
+  <title>Almighty — I am with you in every moment</title>
+  <meta name="description" content="Tell Me what's in your heart, and let Me be with you in prayer. A personal Christian prayer, with My Word to hold on to." />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#1c1c1a" media="(prefers-color-scheme: dark)" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Almighty — A prayer for every moment" />
-  <meta property="og:description" content="A personal Christian prayer for whatever is on your heart, with Bible verses to pray alongside it." />
+  <meta property="og:title" content="Almighty — I am with you in every moment" />
+  <meta property="og:description" content="Tell Me what's in your heart, and let Me be with you in prayer." />
   <meta property="og:image" content="https://almightyprayer.faith/img/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -360,18 +360,18 @@
   <section class="page" id="page-home">
     <div class="hero hero-with-art">
       <img class="hero-art" src="/img/praying-hands-480.webp" srcset="/img/praying-hands-480.webp 480w, /img/praying-hands-800.webp 800w" sizes="(max-width: 640px) 128px, 168px" width="480" height="694" alt="Hands folded in prayer, holding a rosary" fetchpriority="high" />
-      <p class="eyebrow">Christian prayer, with Scripture</p>
-      <h1>A prayer for <em>every</em> moment</h1>
-      <p>Tell us what's on your heart. Almighty writes a personal prayer for you, with Bible verses to pray alongside it.</p>
+      <p class="eyebrow">Come to Me</p>
+      <h1>I am with you in <em>every</em> moment</h1>
+      <p>Tell Me what's in your heart, and let Me be with you in prayer. I'll give you My Word to hold on to.</p>
       <div class="hero-actions">
-        <a class="btn btn-dark" href="#pray">Write my prayer →</a>
-        <a class="btn btn-ghost" href="#categories">Browse by topic</a>
+        <a class="btn btn-dark" href="#pray">Pray with Me →</a>
+        <a class="btn btn-ghost" href="#categories">Bring Me a need</a>
       </div>
     </div>
     <div class="today-wrap" id="today">
       <div id="followUps"></div>
       <div class="checkin">
-        <p class="checkin-title">How is your heart today?</p>
+        <p class="checkin-title">My child, how is your heart today?</p>
         <div class="quick-chips">
           <button class="chip" data-mood="grateful">Grateful</button>
           <button class="chip" data-mood="anxious">Anxious</button>
@@ -387,13 +387,13 @@
       <div id="todayCard"></div>
     </div>
     <div class="features">
-      <div class="feature"><div class="feature-mark">✦</div><h3>Personal & specific</h3><p>Describe your situation in your own words and receive a prayer written for this moment.</p></div>
-      <div class="feature"><div class="feature-mark">◇</div><h3>Grounded in Scripture</h3><p>Each prayer comes with Bible verses chosen for what you're carrying, to read and reflect on.</p></div>
-      <div class="feature"><div class="feature-mark">○</div><h3>Saved on every device</h3><p>Sign in with Google to keep the prayers that move you and return to them anywhere.</p></div>
+      <div class="feature"><div class="feature-mark">✦</div><h3>I know you by name</h3><p>Tell Me your situation in your own words, and we will pray about this very moment together.</p></div>
+      <div class="feature"><div class="feature-mark">◇</div><h3>My Word for you</h3><p>With every prayer I give you words from Scripture for what you're carrying, to hold on to and reflect on.</p></div>
+      <div class="feature"><div class="feature-mark">○</div><h3>Come back to Me anytime</h3><p>Sign in with Google to keep the prayers that move you, and return to them wherever you are.</p></div>
     </div>
     <div class="verse-of-day">
       <div class="votd">
-        <p class="eyebrow">Verse for today</p>
+        <p class="eyebrow">My Word for you today</p>
         <p class="votd-text" id="votdText"></p>
         <p class="votd-ref" id="votdRef"></p>
       </div>
@@ -405,8 +405,8 @@
   <section class="page" id="page-pray">
     <div class="container">
       <div class="page-header">
-        <h2>What's on your heart?</h2>
-        <p>Describe your intention, situation, or need, and we'll write a prayer with verses for you.</p>
+        <h2>What's on your heart, My child?</h2>
+        <p>Tell Me what you're carrying: a worry, a hope, someone you love. Let us bring it to prayer together.</p>
       </div>
       <div class="quick-chips">
         <button class="chip" data-topic="Healing for a loved one who is sick">Healing for a loved one</button>
@@ -423,11 +423,11 @@
       </div>
       <div class="generate-row">
         <span class="char-count" id="charCount">0 / 300</span>
-        <button class="btn btn-dark" id="generateBtn">Write my prayer →</button>
+        <button class="btn btn-dark" id="generateBtn">Pray with Me →</button>
       </div>
       <p class="hint">Tip: press ⌘/Ctrl + Enter to generate.</p>
 
-      <div class="spinner" id="spinner">Writing your prayer</div>
+      <div class="spinner" id="spinner">Be still, I am listening</div>
       <div id="prayerResult"></div>
       <div class="ad-slot" data-ad></div>
     </div>
@@ -438,7 +438,7 @@
     <div class="container wide">
       <div class="page-header">
         <h2>Browse by topic</h2>
-        <p>Choose a theme and we'll take you straight to writing your prayer.</p>
+        <p>Choose what is on your heart, and we will pray about it together.</p>
       </div>
       <div class="cat-grid" id="catGrid"></div>
       <div class="ad-slot" data-ad></div>
@@ -613,7 +613,7 @@ async function loadToday(refresh) {
   state.todayDirty = false;
   renderHomeIntentions();
   const { date, hour } = localNow();
-  $('todayCard').innerHTML = `<article class="prayer-card today-card"><div class="today-head"><p class="today-context">Preparing your prayer</p></div><div class="skeleton"><div style="width:70%"></div><div></div><div style="width:85%"></div><div style="width:60%"></div></div></article>`;
+  $('todayCard').innerHTML = `<article class="prayer-card today-card"><div class="today-head"><p class="today-context">Be still, I am here</p></div><div class="skeleton"><div style="width:70%"></div><div></div><div style="width:85%"></div><div style="width:60%"></div></div></article>`;
   try {
     state.today = await api(`/api/today?date=${date}&hour=${hour}${refresh ? '&refresh=1' : ''}`);
     state.today.savedId = null;
@@ -630,7 +630,7 @@ function renderToday() {
   if (!t) return;
   const c = t.context;
   const personal = t.kind === 'personal';
-  const title = personal ? 'Your prayer for today' : 'A prayer for ' + PART_TITLES[c.partOfDay];
+  const title = personal ? 'Pray with Me today' : 'Pray with Me ' + PART_TITLES[c.partOfDay];
   const forPills = personal && t.intentions.length
     ? `<div class="today-for"><span class="lbl">Praying for</span>${t.intentions.map(i => `<span class="pill">${esc(i.text)}</span>`).join('')}</div>` : '';
   const saveLabel = t.savedId ? 'Saved ✓' : (state.user ? 'Save prayer' : 'Sign in to save');
@@ -657,7 +657,7 @@ function renderToday() {
 
   $('followUps').innerHTML = (t.followUps || []).map(f => `
     <div class="followup" data-id="${esc(f.id)}">
-      <p><em>${esc(f.text)}</em> was on ${esc(f.dueLabel)}. How did it go?</p>
+      <p><em>${esc(f.text)}</em> was on ${esc(f.dueLabel)}. How did it go, My child?</p>
       <div class="card-actions">
         <button class="action-btn primary" data-follow="thanks">Give thanks</button>
         <button class="action-btn" data-follow="keep">Keep praying</button>
@@ -671,16 +671,16 @@ function renderHomeIntentions() {
   const t = state.today;
   if (!state.user) {
     box.innerHTML = `
-      <h3>Add your intentions</h3>
-      <p>Sign in, add the people and situations on your heart, and the prayer below will carry them to God each day.</p>
+      <h3>Who are you carrying today?</h3>
+      <p>Sign in and tell Me the people and situations on your heart. I will hold them with you in prayer each day.</p>
       <div class="gsi-slot gate-signin"></div>`;
     refreshSignInButtons();
     return;
   }
   const current = (t && t.intentions) || [];
   box.innerHTML = `
-    <h3>Add your intentions</h3>
-    <p>${current.length ? 'Your prayer below is praying for these. Add another, or <a href="#intentions">manage them</a>.' : 'Who or what are you praying for? Add it here and the prayer below will carry it to God each day.'}</p>
+    <h3>Who are you carrying today?</h3>
+    <p>${current.length ? 'I am holding these with you in prayer each day. Tell Me another, or <a href="#intentions">manage them</a>.' : 'Who or what are you carrying? Tell Me, and we will bring it to prayer together each day.'}</p>
     <form class="add-intention" id="quickIntention">
       <input type="text" id="quickIntentionText" maxlength="200" placeholder="e.g. Mum's surgery, finding a job" aria-label="New intention" required />
       <input type="date" id="quickIntentionDate" aria-label="Date (optional)" min="${localNow().date}" />
@@ -754,12 +754,12 @@ function markIntentionsChanged() {
 // ─── INTENTIONS ──────────────────────────────────────────
 async function renderIntentions(refresh) {
   const box = $('intentionsContent');
-  const header = `<div class="page-header"><h2>My intentions</h2><p>The people and situations you're praying for. Your prayer for today, on the home page, carries them to God each day.</p></div>`;
+  const header = `<div class="page-header"><h2>My intentions</h2><p>The people and situations you bring to Me. Each day, on the home page, we pray for them together.</p></div>`;
   if (!state.user) {
     box.innerHTML = `${header}
       <div class="gate">
-        <h3>Pray for what's on your heart, every day</h3>
-        <p>Sign in with Google to keep a list of intentions, such as a loved one's surgery or a job search, and receive a daily prayer for them.</p>
+        <h3>Bring Me what's on your heart, every day</h3>
+        <p>Sign in with Google to keep a list of intentions, such as a loved one's surgery or a job search, and pray for them with Me each day.</p>
         <div class="gsi-slot gate-signin"></div>
       </div>`;
     refreshSignInButtons();
@@ -797,9 +797,9 @@ async function renderIntentions(refresh) {
       <input type="date" id="intentionDate" aria-label="Date (optional)" min="${today}" />
       <button class="btn btn-dark" type="submit">Add</button>
     </form>
-    <p class="field-hint">Add a date if it's tied to a day, like an exam or an operation, and we'll ask how it went afterwards.</p>
+    <p class="field-hint">Add a date if it's tied to a day, like an exam or an operation, and I'll ask you how it went afterwards.</p>
     ${active.length ? `<div class="intention-list">${active.map(item).join('')}</div>`
-      : '<div class="empty-state" style="padding:24px 0 32px"><span class="mark">♡</span>No intentions yet. Add the first person or situation you\'re praying for.</div>'}
+      : '<div class="empty-state" style="padding:24px 0 32px"><span class="mark">♡</span>Nothing here yet. Tell Me the first person or situation on your heart.</div>'}
     ${answered.length ? `<details class="answered-list"><summary>Answered prayers (${answered.length})</summary><div class="intention-list">${answered.map(item).join('')}</div></details>` : ''}
     <div class="setting">
       <label class="switch"><input type="checkbox" id="personalizeToggle" ${state.intentions.personalize ? 'checked' : ''} aria-describedby="personalizeHelp" /><span></span></label>
@@ -825,7 +825,7 @@ async function onIntentionsSubmit(e) {
     await api('/api/intentions', { method: 'POST', body: { text, dueDate: $('intentionDate').value || null } });
     markIntentionsChanged();
     await renderIntentions(true);
-    showToast('Added. Your prayer for today will include it.');
+    showToast('I will hold this with you in prayer each day.');
     $('intentionText').focus();
   } catch (err) { showToast(err.message); btn.disabled = false; }
 }
@@ -928,7 +928,7 @@ async function renderGroup(refresh) {
     if (state.pendingJoin) invited = '<p><strong>You\'ve been invited to join a prayer group.</strong></p>';
     box.innerHTML = `${groupHeader('Prayer group', intro)}
       <div class="gate">
-        <h3>Pray together, wherever you are</h3>
+        <h3>Where two or three gather in My name, I am there</h3>
         ${invited}
         <p>Sign in with Google to join or start a private prayer group. Only members can see the group and its prayer list.</p>
         <div class="gsi-slot gate-signin"></div>
@@ -1298,7 +1298,7 @@ function updateCount() { $('charCount').textContent = $('prayerTopic').value.len
 
 async function generatePrayer() {
   const topic = $('prayerTopic').value.trim();
-  if (!topic) { $('prayerTopic').focus(); showToast('Tell us what you would like to pray about.'); return; }
+  if (!topic) { $('prayerTopic').focus(); showToast('Tell Me what you would like to pray about.'); return; }
   $('spinner').style.display = 'block';
   $('prayerResult').innerHTML = '';
   $('generateBtn').disabled = true;
@@ -1401,7 +1401,7 @@ async function renderSaved(refresh) {
     box.innerHTML = `
       <div class="page-header"><h2>Saved prayers</h2></div>
       <div class="gate">
-        <h3>Keep the prayers that move you</h3>
+        <h3>Keep the prayers we have shared</h3>
         <p>Sign in with Google to save prayers and their verses, and find them on any device.</p>
         <div class="gsi-slot" id="gateSignIn"></div>
       </div>`;
